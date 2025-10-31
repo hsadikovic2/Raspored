@@ -17,6 +17,18 @@ namespace Raspored
         private String metodaRaspodjele;
         private List<(int, String)> blokovi;
 
+        public TerminUcenja(int id, string predmetNaziv, DateOnly datum, TimeOnly pocetak, int trajanjeMin, string tema, string metodaRaspodjele, List<(int, string)> blokovi)
+        {
+            this.id = id;
+            this.predmetNaziv = predmetNaziv;
+            this.datum = datum;
+            this.pocetak = pocetak;
+            this.trajanjeMin = trajanjeMin;
+            this.tema = tema;
+            this.metodaRaspodjele = metodaRaspodjele;
+            this.blokovi = blokovi;
+        }
+
         #region Getteri
         public int Id { get => id; }
         public string PredmetNaziv { get => predmetNaziv; }
@@ -27,6 +39,8 @@ namespace Raspored
         public string MetodaRaspodjele { get => metodaRaspodjele; }
         public List<(int, string)> Blokovi { get => blokovi; }
         #endregion
+
+
 
         public String Prikazi() { return ""; }
         public bool DozvoliPreklapanje(TerminUcenja termin) {  return false; }
