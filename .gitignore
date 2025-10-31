@@ -1,0 +1,11 @@
+# Ignore Visual Studio temporary files
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.vcxproj.user
+*.db
+*.exe
+*.dll
+*.pdb
