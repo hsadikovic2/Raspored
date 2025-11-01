@@ -13,3 +13,5 @@ Console.WriteLine(r.PrikaziRaspored('m'));
  TODO: Napraviti beskonacnu petlju gdje se pita korisnik za željeni prikaz rasporeda, ili za dodavanje termina/ispita/predmeta 
 
  */
+
+ /*ja*/
