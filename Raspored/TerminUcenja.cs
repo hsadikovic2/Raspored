@@ -1,4 +1,5 @@
 ﻿using System;
+
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -42,10 +43,32 @@ namespace Raspored
 
 
 
-        public String Prikazi() { return ""; }
-        public bool DozvoliPreklapanje(TerminUcenja termin) {  return false; }
+       public String Prikazi() {
+            return $"ID: {id}, Predmet: {predmetNaziv}, Datum: {datum}, Početak: {pocetak}, Trajanje: {trajanjeMin} min, Tema: {tema}, Metoda: {metodaRaspodjele}";
+        }
+        public bool DozvoliPreklapanje(TerminUcenja termin) {  
+          var kraj = pocetak.AddMinutes(trajanjeMin);
+          var drugiPocetak = termin.Pocetak;
+          var drugiKraj = termin.Pocetak.AddMinutes(termin.TrajanjeMin);
+
+            return !(kraj <= drugiPocetak || pocetak >= drugiKraj);
+        }
         public List<(int, String)> RaspodjeliVrijeme(int ukupnoTrajanjeMin) {
             List <(int, String)>  raspodjela = new List<(int, String) >();
+           int remainingTime = ukupnoTrajanjeMin;
+
+            foreach(var blok in blokovi) {
+                if (remainingTime <= 0) break;
+                
+                int dodijeljenoVrijeme = Math.Min(blok.Item1, remainingTime);
+                raspodjela.Add((dodijeljenoVrijeme, blok.Item2));
+                remainingTime -= dodijeljenoVrijeme;
+            }
+
+            if (remainingTime > 0) {
+                raspodjela.Add((remainingTime, "Preostalo vrijeme"));
+            }
+
             return raspodjela; 
         }
     }
