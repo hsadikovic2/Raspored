@@ -18,6 +18,9 @@ namespace Raspored
             ispiti = new List<Ispit>();
             predmeti = new List<Predmet>();
         }
+        public List<Predmet> Predmeti => predmeti;
+        public List<Ispit> Ispiti => ispiti;
+        public List<TerminUcenja> Termini => termini;
 
         public void DodajPredmet(Predmet predmet)
         {
@@ -61,7 +64,6 @@ namespace Raspored
             termini.Add(termin);
             Console.WriteLine($"Termin za učenje {termin.PredmetNaziv} uspješno dodan za {termin.Datum} u {termin.Pocetak} sati.");
         }
-
 
         public void DodajIspit(Ispit ispit)
         {
@@ -148,19 +150,20 @@ namespace Raspored
             return sb.ToString();
         }
     }
-        // helper extension methods
-        public static class StringExtensions
+    
+    // pomocna klasa
+    public static class StringExtensions
+    {
+        public static string Truncate(this string str, int length)
         {
-            public static string Truncate(this string str, int length)
-            {
-                return str.Length > length ? str.Substring(0, length - 1) + "…" : str;
-            }
-
-            public static string PadCenter(this string str, int width)
-            {
-                int pad = width - str.Length;
-                int padLeft = pad / 2 + str.Length;
-                return str.PadLeft(padLeft).PadRight(width);
-            }
+            return str.Length > length ? str.Substring(0, length - 1) + "…" : str;
         }
+
+        public static string PadCenter(this string str, int width)
+        {
+            int pad = width - str.Length;
+            int padLeft = pad / 2 + str.Length;
+            return str.PadLeft(padLeft).PadRight(width);
+        }
+    }
 }

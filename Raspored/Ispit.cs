@@ -15,6 +15,7 @@ namespace Raspored
         private int trajanjeMin;
         private int bodoviIspita;
         private string tehnikaProvjere;
+        private static int nextId = 1;
 
         #region Getteri
         public int Id => id;
@@ -27,10 +28,10 @@ namespace Raspored
         #endregion
 
         #region Konstruktor
-        public Ispit(int id, string predmetNaziv, DateOnly datum, TimeOnly pocetak, int trajanjeMin,
+        public Ispit(string predmetNaziv, DateOnly datum, TimeOnly pocetak, int trajanjeMin,
                       int bodoviIspita, string tehnikaProvjere)
         {
-            this.id = id;
+            this.id = nextId++;
             this.predmetNaziv = predmetNaziv;
             this.datum = datum;
             this.pocetak = pocetak;
