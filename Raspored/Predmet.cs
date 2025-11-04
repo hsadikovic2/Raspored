@@ -13,6 +13,8 @@ namespace Raspored
         private String kod;
         private int brojPredavanja;
         private int brojLabova;
+        private List<TerminUcenja> termini;
+        private List<Ispit> ispiti;
 
         #region Getteri
         public string Naziv { get => naziv; }
@@ -20,16 +22,168 @@ namespace Raspored
         public string Kod { get => kod; }
         public int BrojPredavanja { get => brojPredavanja; }
         public int BrojLabova { get => brojLabova; }
+        public List<TerminUcenja> Termini { get => termini; }
+        public List<Ispit> Ispiti { get => ispiti; }
+        #endregion
+
+        #region Konstruktor
+        public Predmet(string naziv, int ects, string kod, int brojPredavanja, int brojLabova)
+        {
+            this.naziv = naziv;
+            this.ects = ects;
+            this.kod = kod;
+            this.brojPredavanja = brojPredavanja;
+            this.brojLabova = brojLabova;
+            this.termini = new List<TerminUcenja>();
+            this.ispiti = new List<Ispit>();
+        }
         #endregion
 
         public String Prikazi()
         {
-            return "";
+            String osnovniInfo = $"Predmet: {naziv}, ECTS: {ects}, Kod: {kod}, Broj predavanja: {brojPredavanja}, Broj labova: {brojLabova}\n";
+            
+            String terminiInfo = "Termini učenja:\n";
+            foreach (var termin in termini)
+            {
+                terminiInfo += $"  - {termin.Prikazi()}\n";
+            }
+            
+            String ispitiInfo = "Ispiti:\n";
+            foreach (var ispit in ispiti)
+            {
+                ispitiInfo += $"  - {ispit.Prikazi()}\n";
+            }
+            return osnovniInfo + terminiInfo + ispitiInfo;
         }
-        public int PreporuciBrojTermina(String preferencija)
+
+
+        public Tuple<float, float, float> PreporuciBrojTermina(String tezinaPredmeta) 
         {
-            return 0;
+            // tezinaPredmeta može biti lagan, srednji ili tezak/težak
+            // Lokalni atribut faktorTezine odrediti na osnovu tezinaPredmeta
+            int faktorTezine = 0;
+            if (tezinaPredmeta.ToLower() == "lagan")
+            {
+                faktorTezine = 0;
+            } 
+            else if (tezinaPredmeta.ToLower() == "srednji")
+            {
+                faktorTezine = 2;
+            } 
+            else if (tezinaPredmeta.ToLower() == "tezak" || tezinaPredmeta.ToLower() == "težak")
+            {
+                faktorTezine = 5;
+            } 
+            else
+            {
+                throw new ArgumentException("Nepoznata tezinaPredmeta. Koristite 'lagan', 'srednji' ili 'tezak/težak'.");
+            }
+
+            // Na osnovu faktora težine i broja ects izračunati preporučeni broj termina učenja u sedmici, mjesecu i semestru
+            float satiSamostalnogRadaSemestralno = ects * (25 + faktorTezine) - brojPredavanja - brojLabova;
+            float satiSamostalnogRadaMjesecno = satiSamostalnogRadaSemestralno / 4;
+            float satiSamostalnogRadaSedmicno = satiSamostalnogRadaSemestralno / 15;
+            return Tuple.Create(satiSamostalnogRadaSedmicno, satiSamostalnogRadaMjesecno, satiSamostalnogRadaSemestralno);
         }
-        public void Sortiraj() { }
+
+
+        public void Sortiraj()
+        {
+            // Sortiraj termine po polju datum i pocetak koristeći insertion sort
+            for (int i = 1; i < termini.Count; i++)
+            {
+                // Ukoliko se pronađe termin čiji naziv predmeta ne odgovara trenutnom predmetu, prijavi grešku i ispiši u konzolu
+                if (termini[i].PredmetNaziv != this.naziv)
+                {
+                    Console.WriteLine($"Greška: Termin učenja '{termini[i].Prikazi()}' ne pripada predmetu '{this.naziv}'.");
+                }
+                var key = termini[i];
+                int j = i - 1;
+
+                while (j >= 0 && (termini[j].Datum > key.Datum ||
+                                                    (termini[j].Datum == key.Datum && termini[j].Pocetak > key.Pocetak)))
+                {
+                    termini[j + 1] = termini[j];
+                    j--;
+                }
+                termini[j + 1] = key;
+            }
+            // Sortiraj ispite po polju datum i pocetak koristeći bubble sort
+            for (int i = 0; i < ispiti.Count - 1; i++)
+            {
+                // Ukoliko se pronađe ispit čiji naziv predmeta ne odgovara trenutnom predmetu, prijavi grešku i ispiši u konzolu
+                if (ispiti[i].PredmetNaziv != this.naziv)
+                {
+                    Console.WriteLine($"Greška: Ispit '{ispiti[i].Prikazi()}' ne pripada predmetu '{this.naziv}'.");
+                }
+                for (int j = 0; j < ispiti.Count - i - 1; j++)
+                {
+                    if (ispiti[j].Datum > ispiti[j + 1].Datum ||
+                                               (ispiti[j].Datum == ispiti[j + 1].Datum && ispiti[j].Pocetak > ispiti[j + 1].Pocetak))
+                    {
+                        // Zamijeni
+                        var temp = ispiti[j];
+                        ispiti[j] = ispiti[j + 1];
+                        ispiti[j + 1] = temp;
+                    }
+                }
+            }
+        }
+
+
+        public void DodajTermin(TerminUcenja termin)
+        {
+            if (termin != null && termin.PredmetNaziv == this.naziv)
+            {
+                termini.Add(termin);
+            }
+            else
+            {
+                Console.WriteLine($"Greška: Termin učenja ne pripada predmetu '{this.naziv}' ili je null.");
+            }
+        }
+
+        public void DodajIspit(Ispit ispit)
+        {
+            if (ispit != null && ispit.PredmetNaziv == this.naziv)
+            {
+                ispiti.Add(ispit);
+            }
+            else
+            {
+                Console.WriteLine($"Greška: Ispit ne pripada predmetu '{this.naziv}' ili je null.");
+            }
+        }
+
+
+        public void IzbrisiTermin(int terminId)
+        {
+            var termin = termini.FirstOrDefault(t => t.Id == terminId);
+            if (termin != null)
+            {
+                termini.Remove(termin);
+                Console.WriteLine($"Termin učenja sa ID {terminId} je izbrisan iz predmeta '{this.naziv}'.");
+            }
+            else
+            {
+                Console.WriteLine($"Greška: Termin učenja sa ID {terminId} nije pronađen u predmetu '{this.naziv}'.");
+            }
+        }
+
+
+        public void IzbrisiIspit(int ispitId)
+        {
+            var ispit = ispiti.FirstOrDefault(i => i.Id == ispitId);
+            if (ispit != null)
+            {
+                ispiti.Remove(ispit);
+                Console.WriteLine($"Ispit sa ID {ispitId} je izbrisan iz predmeta '{this.naziv}'.");
+            }
+            else
+            {
+                Console.WriteLine($"Greška: Ispit sa ID {ispitId} nije pronađen u predmetu '{this.naziv}'.");
+            }
+        }
     }
 }
