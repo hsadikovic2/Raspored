@@ -81,84 +81,162 @@ namespace Raspored
             StringBuilder sb = new StringBuilder();
             DateOnly today = DateOnly.FromDateTime(DateTime.Now);
 
-            if (mode == 'd') // DAY MODE
+            // pomoćna metoda za filtriranje datuma
+            List<TerminUcenja> FilterByDate(Func<TerminUcenja, bool> predicate)
             {
-                var dnevni = termini.Where(t => t.Datum == today).OrderBy(t => t.Pocetak).ToList();
+                List<TerminUcenja> result = new List<TerminUcenja>();
+                foreach (var t in termini)
+                    if (predicate(t))
+                        result.Add(t);
+                return result;
+            }
+
+            // Ručno implementiran merge-sort algoritam
+            List<TerminUcenja> MergeSort(List<TerminUcenja> list, Comparison<TerminUcenja> cmp)
+            {
+                if (list.Count <= 1) return list;
+                int mid = list.Count / 2;
+                var left = MergeSort(list.GetRange(0, mid), cmp);
+                var right = MergeSort(list.GetRange(mid, list.Count - mid), cmp);
+                return Merge(left, right, cmp);
+            }
+
+            List<TerminUcenja> Merge(List<TerminUcenja> left, List<TerminUcenja> right, Comparison<TerminUcenja> cmp)
+            {
+                List<TerminUcenja> result = new List<TerminUcenja>();
+                int i = 0, j = 0;
+                while (i < left.Count && j < right.Count)
+                {
+                    if (cmp(left[i], right[j]) <= 0)
+                        result.Add(left[i++]);
+                    else
+                        result.Add(right[j++]);
+                }
+                while (i < left.Count) result.Add(left[i++]);
+                while (j < right.Count) result.Add(right[j++]);
+                return result;
+            }
+
+            // --- DAY MODE ---
+            if (mode == 'd')
+            {
+                var dnevni = FilterByDate(t => t.Datum == today);
+                dnevni = MergeSort(dnevni, (a, b) => a.Pocetak.CompareTo(b.Pocetak));
+
                 sb.AppendLine("+--------+----------------------+-----------+");
                 sb.AppendLine("|  Sati  |       Predmet        | Trajanje  |");
                 sb.AppendLine("+--------+----------------------+-----------+");
 
-                foreach (var t in dnevni)
-                {
-                    string predmet = t.PredmetNaziv.Length > 20 ? t.PredmetNaziv.Substring(0, 20) : t.PredmetNaziv.PadRight(20);
-                    sb.AppendLine($"| {t.Pocetak:HH\\:mm}  | {predmet} | {t.TrajanjeMin,5} min |");
-                }
-
                 if (dnevni.Count == 0)
+                {
                     sb.AppendLine("|  -     |     Nema termina     |     -     |");
+                }
+                else
+                {
+                    foreach (var t in dnevni)
+                    {
+                        string predmet = t.PredmetNaziv.Length > 20 ? t.PredmetNaziv.Substring(0, 20) : t.PredmetNaziv.PadRight(20);
+                        sb.AppendLine($"| {t.Pocetak:HH\\:mm}  | {predmet} | {t.TrajanjeMin,5} min |");
+                    }
+                }
 
                 sb.AppendLine("+--------+----------------------+-----------+");
             }
 
-            else if (mode == 'w') // WEEK MODE
+            // --- WEEK MODE ---
+            else if (mode == 'w')
             {
                 DateOnly startOfWeek = today.AddDays(-(int)today.DayOfWeek + 1);
                 DateOnly endOfWeek = startOfWeek.AddDays(6);
-                var sedmicni = termini
-                    .Where(t => t.Datum >= startOfWeek && t.Datum <= endOfWeek)
-                    .OrderBy(t => t.Datum)
-                    .ThenBy(t => t.Pocetak)
-                    .ToList();
+
+                var sedmicni = FilterByDate(t => t.Datum >= startOfWeek && t.Datum <= endOfWeek);
+                sedmicni = MergeSort(sedmicni, (a, b) =>
+                {
+                    int cmp = a.Datum.CompareTo(b.Datum);
+                    if (cmp == 0) cmp = a.Pocetak.CompareTo(b.Pocetak);
+                    return cmp;
+                });
 
                 string[] dani = { "Pon", "Uto", "Sri", "Cet", "Pet", "Sub", "Ned" };
-                sb.AppendLine("+" + string.Join("+", dani.Select(_ => new string('-', 12))) + "+");
-                sb.AppendLine("|" + string.Join("|", dani.Select(d => d.PadCenter(12))) + "|");
-                sb.AppendLine("+" + string.Join("+", dani.Select(_ => new string('-', 12))) + "+");
+                sb.AppendLine("+" + string.Join("+", CreateArray(7, new string('-', 12))) + "+");
+                sb.AppendLine("|" + string.Join("|", CreateArray(dani.Length, i => dani[i].PadCenter(12))) + "|");
+                sb.AppendLine("+" + string.Join("+", CreateArray(7, new string('-', 12))) + "+");
 
-                for (int row = 0; row < 5; row++) // up to 5 rows per column
+                for (int row = 0; row < 5; row++)
                 {
                     sb.Append("|");
                     for (int i = 0; i < 7; i++)
                     {
-                        var dan = startOfWeek.AddDays(i);
-                        var terminiDana = sedmicni.Where(t => t.Datum == dan).ToList();
+                        DateOnly dan = startOfWeek.AddDays(i);
+                        List<TerminUcenja> terminiDana = new List<TerminUcenja>();
+                        foreach (var t in sedmicni)
+                            if (t.Datum == dan)
+                                terminiDana.Add(t);
+
                         string text = row < terminiDana.Count
-                            ? $"{terminiDana[row].PredmetNaziv.Truncate(8)} {terminiDana[row].Pocetak:HH}h"
+                            ? $"{Truncate(terminiDana[row].PredmetNaziv, 8)} {terminiDana[row].Pocetak:HH}h"
                             : "";
                         sb.Append(text.PadRight(12) + "|");
                     }
                     sb.AppendLine();
                 }
 
-                sb.AppendLine("+" + string.Join("+", dani.Select(_ => new string('-', 12))) + "+");
+                sb.AppendLine("+" + string.Join("+", CreateArray(7, new string('-', 12))) + "+");
             }
 
-            else if (mode == 'm') // MONTH MODE
+            // --- MONTH MODE ---
+            else if (mode == 'm')
             {
                 int daysInMonth = DateTime.DaysInMonth(today.Year, today.Month);
+
                 for (int d = 1; d <= daysInMonth; d++)
                 {
                     DateOnly date = new DateOnly(today.Year, today.Month, d);
-                    var dnevni = termini.Where(t => t.Datum == date).ToList();
+                    List<TerminUcenja> dnevni = new List<TerminUcenja>();
+                    foreach (var t in termini)
+                        if (t.Datum == date)
+                            dnevni.Add(t);
+
                     if (dnevni.Count == 0)
                         sb.AppendLine($"{d}. {today.Month}. - ");
                     else
-                        sb.AppendLine($"{d}. {today.Month}. - {string.Join(", ", dnevni.Select(t => t.PredmetNaziv.Truncate(12)))}");
+                    {
+                        StringBuilder line = new StringBuilder($"{d}. {today.Month}. - ");
+                        for (int i = 0; i < dnevni.Count; i++)
+                        {
+                            if (i > 0) line.Append(", ");
+                            line.Append(Truncate(dnevni[i].PredmetNaziv, 12));
+                        }
+                        sb.AppendLine(line.ToString());
+                    }
                 }
             }
 
             return sb.ToString();
         }
+
+        // --- Pomoćne funkcije ---
+        private static string[] CreateArray(int n, string value)
+        {
+            string[] arr = new string[n];
+            for (int i = 0; i < n; i++) arr[i] = value;
+            return arr;
+        }
+        private static string[] CreateArray(int n, Func<int, string> f)
+        {
+            string[] arr = new string[n];
+            for (int i = 0; i < n; i++) arr[i] = f(i);
+            return arr;
+        }
+        private static string Truncate(string str, int length)
+        {
+            return str.Length > length ? str.Substring(0, length - 3) + "…" : str;
+        }
     }
-    
+
     // pomocna klasa
     public static class StringExtensions
     {
-        public static string Truncate(this string str, int length)
-        {
-            return str.Length > length ? str.Substring(0, length - 1) + "…" : str;
-        }
-
         public static string PadCenter(this string str, int width)
         {
             int pad = width - str.Length;

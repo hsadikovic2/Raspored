@@ -43,19 +43,15 @@ namespace Raspored
 
         #region Metode
 
-        /// <summary>
         /// Prikazuje informacije o ispitu u formi stringa.
-        /// </summary>
         public string Prikazi()
         {
             return $"[ISPIT #{id}] {predmetNaziv} | Datum: {datum} | Pocetak: {pocetak:HH\\:mm} | " +
                    $"Trajanje: {trajanjeMin} min | Bodovi: {bodoviIspita} | Provjera: {tehnikaProvjere}";
         }
 
-        /// <summary>
         /// Provjerava preklapanje dva ispita istog dana
-        /// </summary>
-        public bool DozvoliPreklapanje(Ispit other)
+        public bool ProvjeriPreklapanje(Ispit other)
         {
             if (other == null) return true;
 
@@ -70,13 +66,11 @@ namespace Raspored
 
             // logika preklapanja
             bool overlap = start1 < end2 && start2 < end1;
-            return !overlap;
+            return overlap;
         }
 
-        /// <summary>
         /// Računa težinu ispita i preporuku sati učenja.
         /// Težina se računa na osnovu ECTS, broja predavanja i vježbi/labova.
-        /// </summary>
         public (float tezina, int preporuka) IzracunajTezinuIPreporuku(
             int ects, int brojPredavanja, int brojTutorijala, int brojLabova)
         {
@@ -93,7 +87,6 @@ namespace Raspored
 
             return (tezina, preporuceniSati);
         }
-
         #endregion
     }
 }

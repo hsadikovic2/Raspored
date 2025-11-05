@@ -89,8 +89,19 @@ namespace Raspored
                 return;
             }
 
+            // Provjera postojanja predmeta sa istim imenom
+            foreach (var p in raspored.Predmeti)
+            {
+                if (p.Naziv.Equals(naziv, StringComparison.OrdinalIgnoreCase))
+                {
+                    Console.WriteLine($"[X] Predmet s nazivom '{naziv}' već postoji!");
+                    Thread.Sleep(2000);
+                    return;
+                }
+            }
+
             Console.Write("ECTS bodovi (broj): ");
-            if (!int.TryParse(Console.ReadLine(), out int ects))
+            if (!int.TryParse(Console.ReadLine(), out int ects) || ects < 4 || ects > 8)
             {
                 Console.WriteLine("[X] Neispravan unos ECTS bodova!");
                 Thread.Sleep(2000);
@@ -100,8 +111,19 @@ namespace Raspored
             Console.Write("Šifra predmeta (npr. MAT101): ");
             string kod = Console.ReadLine() ?? "";
 
+            // Provjera postojanja predmeta sa istim kodom
+            foreach (var p in raspored.Predmeti)
+            {
+                if (p.Kod.Equals(kod, StringComparison.OrdinalIgnoreCase))
+                {
+                    Console.WriteLine($"[X] Predmet s kodom '{kod}' već postoji!");
+                    Thread.Sleep(2000);
+                    return;
+                }
+            }
+
             Console.Write("Broj predavanja (broj): ");
-            if (!int.TryParse(Console.ReadLine(), out int brojPredavanja))
+            if (!int.TryParse(Console.ReadLine(), out int brojPredavanja) || brojPredavanja < 20)
             {
                 Console.WriteLine("[X] Neispravan unos broja predavanja!");
                 Thread.Sleep(2000);
@@ -109,7 +131,7 @@ namespace Raspored
             }
 
             Console.Write("Broj labova/tutova (broj): ");
-            if (!int.TryParse(Console.ReadLine(), out int brojLabova))
+            if (!int.TryParse(Console.ReadLine(), out int brojLabova) || brojLabova < 10)
             {
                 Console.WriteLine("[X] Neispravan unos broja labova!");
                 Thread.Sleep(2000);
@@ -167,8 +189,7 @@ namespace Raspored
             Console.Write("Tema: ");
             string tema = Console.ReadLine() ?? "";
 
-            TerminUcenja termin = new TerminUcenja(
-                id: new Random().Next(1, 10000),
+            TerminUcenja noviTermin = new TerminUcenja(
                 predmetNaziv: predmet,
                 datum: datum,
                 pocetak: pocetak,
@@ -178,8 +199,19 @@ namespace Raspored
                 blokovi: new List<(int, string)>()
             );
 
-            raspored.DodajTermin(termin);
-            Console.WriteLine("\nVraćanje na glavni meni...");
+            // Provjera za preklapajuće termine
+            foreach (var t in raspored.Termini)
+            {
+                if (t.ProvjeriPreklapanje(noviTermin))
+                {
+                    Console.WriteLine("[X] Termin se preklapa s već postojećim terminom!");
+                    Thread.Sleep(3000);
+                    return;
+                }
+            }
+
+            raspored.DodajTermin(noviTermin);
+            Console.WriteLine("\n[OK] Termin uspješno dodan!\nVraćanje na glavni meni...");
             Thread.Sleep(3000);
             Console.Clear();
         }
@@ -234,13 +266,26 @@ namespace Raspored
             Console.Write("Tehnika provjere (npr. pismeno, usmeno): ");
             string tehnika = Console.ReadLine() ?? "";
 
-            Ispit ispit = new Ispit(predmet, datum, pocetak, trajanje, bodovi, tehnika);
-            raspored.DodajIspit(ispit);
+            Ispit noviIspit = new Ispit(predmet, datum, pocetak, trajanje, bodovi, tehnika);
+
+            // ima li preklapanja sa postojećim ispitima
+            foreach (var i in raspored.Ispiti)
+            {
+                if (i.ProvjeriPreklapanje(noviIspit))
+                {
+                    Console.WriteLine($"[X] Ispit se preklapa s već postojećim ispitom iz {i.PredmetNaziv} dana {i.Datum}!");
+                    Thread.Sleep(3000);
+                    return;
+                }
+            }
+
+            raspored.DodajIspit(noviIspit);
 
             Console.WriteLine("\n[OK] Ispit uspješno dodan!\nVraćanje na glavni meni...");
             Thread.Sleep(3000);
             Console.Clear();
         }
+
 
         // ───────────────────────────────────────────────
         private void PrikaziRaspored(char mode)
@@ -251,7 +296,6 @@ namespace Raspored
             Console.ReadKey();
         }
 
-        // ───────────────────────────────────────────────
         // ───────────────────────────────────────────────
         private void PrikaziSvePredmete()
         {
@@ -275,6 +319,7 @@ namespace Raspored
             Console.ReadKey();
         }
 
+        // ───────────────────────────────────────────────
         private void PrikaziSveIspite()
         {
             Console.Clear();

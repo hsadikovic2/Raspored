@@ -171,7 +171,6 @@ namespace Raspored
             }
         }
 
-
         public void IzbrisiIspit(int ispitId)
         {
             var ispit = ispiti.FirstOrDefault(i => i.Id == ispitId);

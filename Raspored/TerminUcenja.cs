@@ -17,10 +17,11 @@ namespace Raspored
         private String tema;
         private String metodaRaspodjele;
         private List<(int, String)> blokovi;
+        private static int nextId = 1;
 
-        public TerminUcenja(int id, string predmetNaziv, DateOnly datum, TimeOnly pocetak, int trajanjeMin, string tema, string metodaRaspodjele, List<(int, string)> blokovi)
+        public TerminUcenja(string predmetNaziv, DateOnly datum, TimeOnly pocetak, int trajanjeMin, string tema, string metodaRaspodjele, List<(int, string)> blokovi)
         {
-            this.id = id;
+            this.id = nextId++;
             this.predmetNaziv = predmetNaziv;
             this.datum = datum;
             this.pocetak = pocetak;
@@ -43,23 +44,24 @@ namespace Raspored
 
 
 
-       public String Prikazi() {
+        public String Prikazi() {
             return $"ID: {id}, Predmet: {predmetNaziv}, Datum: {datum}, Početak: {pocetak}, Trajanje: {trajanjeMin} min, Tema: {tema}, Metoda: {metodaRaspodjele}";
         }
-        public bool DozvoliPreklapanje(TerminUcenja termin) {  
-          var kraj = pocetak.AddMinutes(trajanjeMin);
-          var drugiPocetak = termin.Pocetak;
-          var drugiKraj = termin.Pocetak.AddMinutes(termin.TrajanjeMin);
+
+        public bool ProvjeriPreklapanje(TerminUcenja termin) {  
+            var kraj = pocetak.AddMinutes(trajanjeMin);
+            var drugiPocetak = termin.Pocetak;
+            var drugiKraj = termin.Pocetak.AddMinutes(termin.TrajanjeMin);
 
             return !(kraj <= drugiPocetak || pocetak >= drugiKraj);
         }
+
         public List<(int, String)> RaspodjeliVrijeme(int ukupnoTrajanjeMin) {
-            List <(int, String)>  raspodjela = new List<(int, String) >();
-           int remainingTime = ukupnoTrajanjeMin;
+            List <(int, String)>  raspodjela = new List<(int, String)>();
+            int remainingTime = ukupnoTrajanjeMin;
 
             foreach(var blok in blokovi) {
                 if (remainingTime <= 0) break;
-                
                 int dodijeljenoVrijeme = Math.Min(blok.Item1, remainingTime);
                 raspodjela.Add((dodijeljenoVrijeme, blok.Item2));
                 remainingTime -= dodijeljenoVrijeme;
