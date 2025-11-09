@@ -29,13 +29,28 @@ namespace Raspored
         #region Konstruktor
         public Predmet(string naziv, int ects, string kod, int brojPredavanja, int brojLabova)
         {
+            // Provjeri da naziv nije prazan string
+            if (string.IsNullOrWhiteSpace(naziv))
+            {
+                throw new ArgumentException("Naziv predmeta ne može biti prazan string.");
+            }
+            // Provjeri da kod nije prazan string
+            if (string.IsNullOrWhiteSpace(kod))
+            {
+                throw new ArgumentException("Kod predmeta ne može biti prazan string.");
+            }
+            // Provjeri da ects, brojPredavanja i brojLabova nisu negativni brojevi
+            if (ects < 0 || brojPredavanja < 0 || brojLabova < 0)
+            {
+                throw new ArgumentException("ECTS, broj predavanja i broj labova ne mogu biti negativni brojevi.");
+            }
             this.naziv = naziv;
             this.ects = ects;
             this.kod = kod;
             this.brojPredavanja = brojPredavanja;
             this.brojLabova = brojLabova;
-            this.termini = new List<TerminUcenja>();
-            this.ispiti = new List<Ispit>();
+            termini = new List<TerminUcenja>();
+            ispiti = new List<Ispit>();
         }
         #endregion
 
@@ -109,6 +124,7 @@ namespace Raspored
                 }
                 termini[j + 1] = key;
             }
+
             // Sortiraj ispite po polju datum i pocetak koristeći bubble sort
             for (int i = 0; i < ispiti.Count - 1; i++)
             {
