@@ -21,6 +21,8 @@ namespace Raspored
 
         public TerminUcenja(string predmetNaziv, DateOnly datum, TimeOnly pocetak, int trajanjeMin, string tema, string metodaRaspodjele, List<(int, string)> blokovi)
         {
+            // dodati provjeru da ne mozes postaviti novi termin ucenja u proslosti
+            // dodati provjeru da ne mozes postaviti termin ucenja sa nepozitivnim trajanjem
             this.id = nextId++;
             this.predmetNaziv = predmetNaziv;
             this.datum = datum;
