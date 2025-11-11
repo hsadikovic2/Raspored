@@ -4,6 +4,62 @@ using System.Threading;
 
 namespace Raspored
 {
+    public struct SimpleTime : IComparable<SimpleTime>
+    {
+        public int Hour { get; }
+        public int Minute { get; }
+
+        public SimpleTime(int hour, int minute)
+        {
+            if (hour < 0 || hour > 23 || minute < 0 || minute > 59)
+                throw new ArgumentException("Invalid SimpleTime");
+            Hour = hour;
+            Minute = minute;
+        }
+
+        public override string ToString() => $"{Hour:D2}:{Minute:D2}";
+
+        public int ToMinutes() => Hour * 60 + Minute;
+
+        public int CompareTo(SimpleTime other)
+        {
+            if (Hour != other.Hour) return Hour.CompareTo(other.Hour);
+            return Minute.CompareTo(other.Minute);
+        }
+
+        public override bool Equals(object obj) => obj is SimpleTime t && t.Hour == Hour && t.Minute == Minute;
+        public override int GetHashCode() => HashCode.Combine(Hour, Minute);
+    }
+
+    public struct SimpleDate : IComparable<SimpleDate>
+    {
+        public int Year { get; }
+        public int Month { get; }
+        public int Day { get; }
+
+        public SimpleDate(int year, int month, int day)
+        {
+            Year = year;
+            Month = month;
+            Day = day;
+            // basic validation
+            if (year < 1 || month < 1 || month > 12 || day < 1 || day > DateTime.DaysInMonth(year, month))
+                throw new ArgumentException("Invalid SimpleDate");
+        }
+
+        public override string ToString() => $"{Year:D4}-{Month:D2}-{Day:D2}";
+
+        public int CompareTo(SimpleDate other)
+        {
+            if (Year != other.Year) return Year.CompareTo(other.Year);
+            if (Month != other.Month) return Month.CompareTo(other.Month);
+            return Day.CompareTo(other.Day);
+        }
+
+        public override bool Equals(object obj) => obj is SimpleDate d && d.Year == Year && d.Month == Month && d.Day == Day;
+        public override int GetHashCode() => HashCode.Combine(Year, Month, Day);
+    }
+
     internal class Ispit : IComparable<Ispit>
     {
         private readonly int id;
@@ -173,10 +229,9 @@ namespace Raspored
                 return this.id == o.id;
             }
 
-            public override int GetHashCode() => id;
+        public override int GetHashCode() => id;
 
-        }
-
-        #endregion
     }
+
+    #endregion
 }
