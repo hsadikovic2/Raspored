@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -24,53 +25,55 @@ namespace Raspored
 
         public void DodajPredmet(Predmet predmet)
         {
-            if (!predmeti.Contains(predmet) && predmet != null)
+            if (predmet == null) throw new Exception("Neispravno formiran predmet - nije dodan u listu predmeta.");
+            for (int i = 0; i < predmeti.Count; i++)
             {
-                predmeti.Add(predmet);
+                if (predmeti[i] == predmet) throw new Exception("Predmet vec postoji u listi predmeta.");
             }
+            predmeti.Add(predmet);
         }
 
         public void DodajTermin(TerminUcenja termin)
         {
             if (termin == null)
             {
-                Console.WriteLine("Neispravan termin.");
-                return;
+                throw new Exception("Neispravno formiran termin ucenja - nije dodan u listu termina.");
             }
-
-            if (termini.Count != 0)
+            for (int i=0; i<termini.Count; i++)
             {
-                foreach (TerminUcenja t in termini)
+                TerminUcenja t = termini[i];
+                // Provjeravamo samo termine istog dana
+                if (t.Datum == termin.Datum)
                 {
-                    // Provjeravamo samo termine istog dana
-                    if (t.Datum == termin.Datum)
+                    if (t.ProvjeriPreklapanje(termin))
                     {
-                        var start1 = t.Pocetak;
-                        var end1 = t.Pocetak.AddMinutes(t.TrajanjeMin);
-                        var start2 = termin.Pocetak;
-                        var end2 = termin.Pocetak.AddMinutes(termin.TrajanjeMin);
-
-                        // Ako se vremena preklapaju
-                        if (start1 < end2 && start2 < end1)
-                        {
-                            Console.WriteLine($"Termin se ne može dodati zbog preklapanja sa terminom učenja predmeta {t.PredmetNaziv}.");
-                            return;
-                        }
+                        throw new Exception("Nije moguce dodati termin zbog preklapanja u vremenu sa drugim terminom.");
                     }
                 }
             }
 
             // Ako nismo našli preklapanje — dodaj termin
             termini.Add(termin);
-            Console.WriteLine($"Termin za učenje {termin.PredmetNaziv} uspješno dodan za {termin.Datum} u {termin.Pocetak} sati.");
         }
 
         public void DodajIspit(Ispit ispit)
         {
-            if (!ispiti.Contains(ispit) && ispit != null)
-            {
-                ispiti.Add(ispit);
+            if (ispit == null) throw new Exception("Neispravno formiran ispit - nije dodan u listu ispita.");
+            for (int i = 0; i < ispiti.Count; i++) {
+                if (ispiti[i] == ispit) throw new Exception("Ispit vec postoji u listi ispita.");
             }
+            for (int i = 0; i < ispiti.Count; i++) {
+                Ispit t = ispiti[i];
+                if (t.Datum == ispit.Datum)
+                {
+                    if (t.ProvjeriPreklapanje(ispit))
+                    {
+                        throw new Exception("Nije moguce dodati ispit - postoji preklapanje u vremenu sa drugim ispitom.");
+                    }
+                }
+            }
+            // Ako nismo našli preklapanje — dodaj ispit
+            ispiti.Add(ispit);
         }
 
         public string PrikaziRaspored(char mode = 'w')
@@ -133,8 +136,9 @@ namespace Raspored
                 }
                 else
                 {
-                    foreach (var t in dnevni)
+                    for (int i = 0; i < dnevni.Count; i++) 
                     {
+                        var t = dnevni[i];
                         string predmet = t.PredmetNaziv.Length > 20 ? t.PredmetNaziv.Substring(0, 20) : t.PredmetNaziv.PadRight(20);
                         sb.AppendLine($"| {t.Pocetak:HH\\:mm}  | {predmet} | {t.TrajanjeMin,5} min |");
                     }
@@ -169,9 +173,12 @@ namespace Raspored
                     {
                         DateOnly dan = startOfWeek.AddDays(i);
                         List<TerminUcenja> terminiDana = new List<TerminUcenja>();
-                        foreach (var t in sedmicni)
+                        for (int j=0; i<sedmicni.Count; i++)
+                        {
+                            var t = sedmicni[i];
                             if (t.Datum == dan)
                                 terminiDana.Add(t);
+                        }
 
                         string text = row < terminiDana.Count
                             ? $"{Truncate(terminiDana[row].PredmetNaziv, 8)} {terminiDana[row].Pocetak:HH}h"
@@ -193,9 +200,12 @@ namespace Raspored
                 {
                     DateOnly date = new DateOnly(today.Year, today.Month, d);
                     List<TerminUcenja> dnevni = new List<TerminUcenja>();
-                    foreach (var t in termini)
+                    for (int i=0; i<termini.Count; i++)
+                    {
+                        var t = termini[i];
                         if (t.Datum == date)
                             dnevni.Add(t);
+                    }
 
                     if (dnevni.Count == 0)
                         sb.AppendLine($"{d}. {today.Month}. - ");
