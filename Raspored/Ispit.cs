@@ -1,92 +1,182 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Text;
-using System.Threading.Tasks;
+using System.Threading;
 
 namespace Raspored
 {
-    internal class Ispit
+    internal class Ispit : IComparable<Ispit>
     {
-        private int id;
-        private string predmetNaziv;
-        private DateOnly datum;
-        private TimeOnly pocetak;
-        private int trajanjeMin;
-        private int bodoviIspita;
-        private string tehnikaProvjere;
-        private static int nextId = 1;
+        private readonly int id;
+        private readonly string predmetNaziv;
+        private readonly SimpleDate datum;
+        private readonly SimpleTime pocetak;
+        private readonly int trajanjeMin;
+        private readonly int bodoviIspita;
+        private readonly string tehnikaProvjere;
+        private static int nextId = 0;
 
         #region Getteri
         public int Id => id;
         public string PredmetNaziv => predmetNaziv;
-        public DateOnly Datum => datum;
-        public TimeOnly Pocetak => pocetak;
+        public SimpleDate Datum => datum;
+        public SimpleTime Pocetak => pocetak;
         public int TrajanjeMin => trajanjeMin;
         public int BodoviIspita => bodoviIspita;
         public string TehnikaProvjere => tehnikaProvjere;
         #endregion
 
         #region Konstruktor
-        public Ispit(string predmetNaziv, DateOnly datum, TimeOnly pocetak, int trajanjeMin,
-                      int bodoviIspita, string tehnikaProvjere)
-        {
-            this.id = nextId++;
-            this.predmetNaziv = predmetNaziv;
-            this.datum = datum;
-            this.pocetak = pocetak;
-            this.trajanjeMin = trajanjeMin;
-            this.bodoviIspita = bodoviIspita;
-            this.tehnikaProvjere = tehnikaProvjere;
-        }
+      public Ispit(string predmetNaziv, SimpleDate datum, SimpleTime pocetak, int trajanjeMin,
+             int bodoviIspita, string tehnikaProvjere)
+                {
+                    this.id = Interlocked.Increment(ref nextId);
+
+                    // Validacija parametara
+                    if (string.IsNullOrWhiteSpace(predmetNaziv))
+                        throw new ArgumentException("predmetNaziv");
+
+                    if (datum.Year < 1 || datum.Month < 1 || datum.Day < 1)
+                        throw new ArgumentException("datum");
+
+                    if (trajanjeMin <= 0)
+                        throw new ArgumentException("trajanjeMin");
+
+                    if (bodoviIspita < 0)
+                        throw new ArgumentException("bodoviIspita");
+
+                    if (tehnikaProvjere != null && string.IsNullOrWhiteSpace(tehnikaProvjere))
+                        throw new ArgumentException("tehnikaProvjere");
+
+                    // Dodjela
+                    this.predmetNaziv = predmetNaziv;
+                    this.datum = datum;
+                    this.pocetak = pocetak;
+                    this.trajanjeMin = trajanjeMin;
+                    this.bodoviIspita = bodoviIspita;
+                    this.tehnikaProvjere = tehnikaProvjere ?? string.Empty;
+                }
+
         #endregion
 
         #region Metode
 
-        /// Prikazuje informacije o ispitu u formi stringa.
-        public string Prikazi()
-        {
-            return $"[ISPIT #{id}] {predmetNaziv} | Datum: {datum} | Pocetak: {pocetak:HH\\:mm} | " +
-                   $"Trajanje: {trajanjeMin} min | Bodovi: {bodoviIspita} | Provjera: {tehnikaProvjere}";
+        // Manual padded two-digit
+        // Manual padded two-digit
+            private static string Two(int x) => x < 10 ? "0" + x : x.ToString();
+
+            public string Prikazi()
+            {
+                if (string.IsNullOrWhiteSpace(predmetNaziv))
+                    throw new InvalidOperationException("PredmetNaziv nije inicijaliziran.");
+
+                if (trajanjeMin <= 0)
+                    throw new InvalidOperationException("Trajanje ispita je neispravno.");
+
+                var sb = new StringBuilder();
+                sb.Append("[ISPIT #").Append(id).Append("] ");
+                sb.Append(predmetNaziv).Append(" | Datum: ").Append(datum.ToString());
+                sb.Append(" | Pocetak: ").Append(pocetak.ToString());
+                sb.Append(" | Trajanje: ").Append(trajanjeMin).Append(" min");
+                sb.Append(" | Bodovi: ").Append(bodoviIspita);
+                sb.Append(" | Provjera: ").Append(tehnikaProvjere);
+                return sb.ToString();
+            }
+
+            // Returns true when exams overlap (same date and time ranges intersect)
+            public bool ProvjeriPreklapanje(Ispit other)
+            {
+                if (other == null) throw new ArgumentNullException(nameof(other));
+                
+                if (!this.datum.Equals(other.datum)) return false; // different day -> no overlap
+
+                if (this.trajanjeMin <= 0 || other.trajanjeMin <= 0)
+                    throw new InvalidOperationException("Trajanje ispita nije valjano za preklapanje.");
+
+                int start1 = this.pocetak.ToMinutes();
+                int end1 = start1 + this.trajanjeMin;
+
+                int start2 = other.pocetak.ToMinutes();
+                int end2 = start2 + other.trajanjeMin;
+
+                return start1 < end2 && start2 < end1;
+            }
+
+            // Manual weight and recommendation without fancy math helpers
+            public (float tezina, int preporuka) IzracunajTezinuIPreporuku(
+                int ects, int brojPredavanja, int brojTutorijala, int brojLabova)
+            {
+                if (ects < 0 || brojPredavanja < 0 || brojTutorijala < 0 || brojLabova < 0)
+                    throw new ArgumentException("Svi ulazni parametri moraju biti nenegativni.");
+
+                float tezina = 0f;
+                tezina += ects * 1.5f;
+                tezina += brojPredavanja * 0.7f;
+                tezina += brojTutorijala * 0.5f;
+                tezina += brojLabova * 0.6f;
+
+                float raw = tezina * 2.2f;
+                int preporuceniSati = (int)raw;
+                if (preporuceniSati < raw) preporuceniSati += 1;
+
+                return (tezina, preporuceniSati);
+            }
+
+            // Manual CSV export
+            public string ToCsv()
+            {
+                if (string.IsNullOrWhiteSpace(predmetNaziv))
+                    throw new InvalidOperationException("PredmetNaziv nije inicijaliziran.");
+
+                if (trajanjeMin <= 0)
+                    throw new InvalidOperationException("Trajanje ispita je neispravno.");
+
+                var sb = new StringBuilder();
+                sb.Append(id).Append(',');
+                sb.Append(EscapeCsv(predmetNaziv)).Append(',');
+                sb.Append(datum.ToString()).Append(',');
+                sb.Append(pocetak.ToString()).Append(',');
+                sb.Append(trajanjeMin).Append(',');
+                sb.Append(bodoviIspita).Append(',');
+                sb.Append(EscapeCsv(tehnikaProvjere));
+                return sb.ToString();
+            }
+
+            private static string EscapeCsv(string s)
+            {
+                if (s == null) return "";
+                bool needQuotes = s.IndexOf(',') >= 0 || s.IndexOf('"') >= 0;
+                if (!needQuotes) return s;
+                var sb = new StringBuilder();
+                sb.Append('"');
+                foreach (char c in s)
+                {
+                    if (c == '"') sb.Append("\"\""); else sb.Append(c);
+                }
+                sb.Append('"');
+                return sb.ToString();
+            }
+
+            public int CompareTo(Ispit other)
+            {
+                if (other == null) return 1;
+                if (this.datum.Year < 1 || other.datum.Year < 1)
+                    throw new InvalidOperationException("Datum ispita nije valjan za usporedbu.");
+                return this.datum.CompareTo(other.datum) != 0
+                    ? this.datum.CompareTo(other.datum)
+                    : this.pocetak.CompareTo(other.pocetak);
+            }
+
+            public override bool Equals(object obj)
+            {
+                var o = obj as Ispit;
+                if (o == null) return false;
+                return this.id == o.id;
+            }
+
+            public override int GetHashCode() => id;
+
         }
 
-        /// Provjerava preklapanje dva ispita istog dana
-        public bool ProvjeriPreklapanje(Ispit other)
-        {
-            if (other == null) return true;
-
-            if (this.datum != other.datum)
-                return true; // nisu isti dan → mogu se održati
-
-            var start1 = this.pocetak;
-            var end1 = this.pocetak.AddMinutes(this.trajanjeMin);
-
-            var start2 = other.pocetak;
-            var end2 = other.pocetak.AddMinutes(other.trajanjeMin);
-
-            // logika preklapanja
-            bool overlap = start1 < end2 && start2 < end1;
-            return overlap;
-        }
-
-        /// Računa težinu ispita i preporuku sati učenja.
-        /// Težina se računa na osnovu ECTS, broja predavanja i vježbi/labova.
-        public (float tezina, int preporuka) IzracunajTezinuIPreporuku(
-            int ects, int brojPredavanja, int brojTutorijala, int brojLabova)
-        {
-            // Model težine (primjer koji se može prilagoditi):
-            // ECTS ima najveći utjecaj
-            float tezina = ects * 1.5f +
-                           brojPredavanja * 0.7f +
-                           brojTutorijala * 0.5f +
-                           brojLabova * 0.6f;
-
-            // Preporuka sati učenja (složen algoritam)
-            // Formula: 2.2h učenja po jedinici težine
-            int preporuceniSati = (int)Math.Ceiling(tezina * 2.2f);
-
-            return (tezina, preporuceniSati);
-        }
         #endregion
     }
 }
