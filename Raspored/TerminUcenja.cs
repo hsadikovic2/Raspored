@@ -21,8 +21,17 @@ namespace Raspored
 
         public TerminUcenja(string predmetNaziv, DateOnly datum, TimeOnly pocetak, int trajanjeMin, string tema, string metodaRaspodjele, List<(int, string)> blokovi)
         {
-            // dodati provjeru da ne mozes postaviti novi termin ucenja u proslosti
-            // dodati provjeru da ne mozes postaviti termin ucenja sa nepozitivnim trajanjem
+          
+            if(datum < DateOnly.FromDateTime(DateTime.Now) || (datum == DateOnly.FromDateTime(DateTime.Now) && pocetak < TimeOnly.FromDateTime(DateTime.Now))) {
+                throw new ArgumentException("Datum i vrijeme početka termina učenja ne mogu biti u prošlosti.");
+            }
+
+
+            if (trajanjeMin <= 0) {
+                throw new ArgumentException("Trajanje termina učenja mora biti pozitivno.");
+            }
+
+
             this.id = nextId++;
             this.predmetNaziv = predmetNaziv;
             this.datum = datum;
@@ -62,17 +71,19 @@ namespace Raspored
             List <(int, String)>  raspodjela = new List<(int, String)>();
             int remainingTime = ukupnoTrajanjeMin;
 
-            foreach(var blok in blokovi) {
+
+
+
+            for(int i = 0; i < blokovi.Count; i++) {
                 if (remainingTime <= 0) break;
-                int dodijeljenoVrijeme = Math.Min(blok.Item1, remainingTime);
-                raspodjela.Add((dodijeljenoVrijeme, blok.Item2));
+                int dodijeljenoVrijeme = Math.Min(blokovi[i].Item1, remainingTime);
+                raspodjela.Add((dodijeljenoVrijeme, blokovi[i].Item2));
                 remainingTime -= dodijeljenoVrijeme;
             }
 
-            if (remainingTime > 0) {
-                raspodjela.Add((remainingTime, "Preostalo vrijeme"));
-            }
 
+           
+        
             return raspodjela; 
         }
     }
