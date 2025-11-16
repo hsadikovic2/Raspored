@@ -27,7 +27,7 @@ namespace Raspored
             return Minute.CompareTo(other.Minute);
         }
 
-        public override bool Equals(object obj) => obj is SimpleTime t && t.Hour == Hour && t.Minute == Minute;
+        public override bool Equals(object? obj) => obj is SimpleTime t && t.Hour == Hour && t.Minute == Minute;
         public override int GetHashCode() => HashCode.Combine(Hour, Minute);
     }
 
@@ -56,7 +56,7 @@ namespace Raspored
             return Day.CompareTo(other.Day);
         }
 
-        public override bool Equals(object obj) => obj is SimpleDate d && d.Year == Year && d.Month == Month && d.Day == Day;
+        public override bool Equals(object? obj) => obj is SimpleDate d && d.Year == Year && d.Month == Month && d.Day == Day;
         public override int GetHashCode() => HashCode.Combine(Year, Month, Day);
     }
 
@@ -212,7 +212,7 @@ namespace Raspored
                 return sb.ToString();
             }
 
-            public int CompareTo(Ispit other)
+            public int CompareTo(Ispit? other)
             {
                 if (other == null) return 1;
                 if (this.datum.Year < 1 || other.datum.Year < 1)
@@ -222,7 +222,7 @@ namespace Raspored
                     : this.pocetak.CompareTo(other.pocetak);
             }
 
-            public override bool Equals(object obj)
+            public override bool Equals(object? obj)
             {
                 var o = obj as Ispit;
                 if (o == null) return false;
