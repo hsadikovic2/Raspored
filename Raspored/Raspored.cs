@@ -150,8 +150,14 @@ namespace Raspored
             // --- WEEK MODE ---
             else if (mode == 'w')
             {
-                DateOnly startOfWeek = today.AddDays(-(int)today.DayOfWeek + 1);
+                DateOnly danas = DateOnly.FromDateTime(DateTime.Now);
+
+                // C# DayOfWeek: Sunday=0, Monday=1, ..., Saturday=6
+                int diff = (7 + (danas.DayOfWeek - DayOfWeek.Monday)) % 7;
+                DateOnly startOfWeek = danas.AddDays(-diff);
                 DateOnly endOfWeek = startOfWeek.AddDays(6);
+                Console.WriteLine($"Start of week: {startOfWeek:dd.MM}");
+                Console.WriteLine($"End of week:   {endOfWeek:dd.MM}");
 
                 var sedmicni = FilterByDate(t => t.Datum >= startOfWeek && t.Datum <= endOfWeek);
                 sedmicni = MergeSort(sedmicni, (a, b) =>
@@ -173,9 +179,9 @@ namespace Raspored
                     {
                         DateOnly dan = startOfWeek.AddDays(i);
                         List<TerminUcenja> terminiDana = new List<TerminUcenja>();
-                        for (int j=0; i<sedmicni.Count; i++)
+                        for (int j=0; j<sedmicni.Count; j++)
                         {
-                            var t = sedmicni[i];
+                            var t = sedmicni[j];
                             if (t.Datum == dan)
                                 terminiDana.Add(t);
                         }
