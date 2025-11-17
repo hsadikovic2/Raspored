@@ -1,5 +1,7 @@
 ﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Moq;
 using Raspored;
+using Raspored.Interfaces;
 using System;
 using System.Net;
 using System.Xml.Linq;
@@ -126,15 +128,16 @@ namespace TestProject.RasporedTests
             });
         }
 
+
         [TestMethod]
         public void DodajPredmet_Duplicate_Throws()
         {
-            var p = new Predmet("Matematika", 7, "IM2", 40, 20);
-            raspored.DodajPredmet(p);
+            var mockPredmet = new Mock<IPredmet>();
+            raspored.DodajPredmet(mockPredmet.Object);
 
             Assert.ThrowsException<Exception>(() =>
             {
-                raspored.DodajPredmet(p);
+                raspored.DodajPredmet(mockPredmet.Object);
             });
         }
 
@@ -145,8 +148,8 @@ namespace TestProject.RasporedTests
         [TestMethod]
         public void DodajTermin_Valid_AddsToList()
         {
-            var t = new TerminUcenja("Matematika", new DateOnly(2025, 12, 12), new TimeOnly(12, 0), 60, "tema", "metoda", new List<(int, string)>());
-            raspored.DodajTermin(t);
+            var mockTermin = new Mock<ITerminUcenja>();
+            raspored.DodajTermin(mockTermin.Object);
             Assert.AreEqual(1, raspored.Termini.Count);
         }
 
@@ -181,13 +184,11 @@ namespace TestProject.RasporedTests
             TimeOnly start2, int duration2,
             string expectedResult, string description)
         {
-            // Arrange
             var t1 = new TerminUcenja("Termin 1", today.AddDays(1), start1, duration1, "tema", "metoda", new());
             raspored.DodajTermin(t1);
 
             var t2 = new TerminUcenja("Termin 2", today.AddDays(1), start2, duration2, "tema", "metoda", new());
 
-            // Act & Assert
             if (expectedResult == "Throws")
             {
                 Assert.ThrowsException<Exception>(() => raspored.DodajTermin(t2), description);
@@ -207,8 +208,8 @@ namespace TestProject.RasporedTests
         [TestMethod]
         public void DodajIspit_Valid_AddsToList()
         {
-            var ispit = new Ispit("Matematika", new DateOnly(2025, 12, 12), new TimeOnly(12, 0), 60, 20, "pismeno");
-            raspored.DodajIspit(ispit);
+            var mockIspit = new Mock<IIspit>();
+            raspored.DodajIspit(mockIspit.Object);
             Assert.AreEqual(1, raspored.Ispiti.Count);
         }
 
@@ -233,6 +234,7 @@ namespace TestProject.RasporedTests
             });
         }
 
+        /*
         [TestMethod]
         public void DodajIspit_Overlapping_Throws()
         {
@@ -245,14 +247,35 @@ namespace TestProject.RasporedTests
             {
                 raspored.DodajIspit(i2);
             });
+        }*/
+
+        [TestMethod]
+        public void DodajIspit_Overlapping_Throws_WithMocks()
+        {
+            var mockIspit1 = new Mock<IIspit>();
+            var mockIspit2 = new Mock<IIspit>();
+
+            mockIspit1.Setup(m => m.Datum).Returns(today.AddDays(1));
+            mockIspit1.Setup(m => m.ProvjeriPreklapanje(It.IsAny<IIspit>())).Returns(true);
+
+            mockIspit2.Setup(m => m.Datum).Returns(today.AddDays(1));
+            mockIspit2.Setup(m => m.ProvjeriPreklapanje(It.IsAny<IIspit>())).Returns(true);
+
+            raspored.DodajIspit(mockIspit1.Object);
+
+            Assert.ThrowsException<Exception>(() =>
+            {
+                raspored.DodajIspit(mockIspit2.Object);
+            });
         }
+
 
         // -----------------------
         //  PrikaziRaspored tests
         // -----------------------
 
         [TestMethod]
-        public void PrikaziRaspored_NoTermini_ReturnsEmptyMessage()
+        public void PrikaziRaspored_NoTermini_EmptyMessage()
         {
             string result = raspored.PrikaziRaspored();
             Assert.AreEqual("Nema unesenih termina.", result);

@@ -24,7 +24,7 @@ namespace Raspored
         public List<IIspit> Ispiti => ispiti;
         public List<ITerminUcenja> Termini => termini;
 
-        public void DodajPredmet(Predmet predmet)
+        public void DodajPredmet(IPredmet predmet)
         {
             if (predmet == null) throw new Exception("Neispravno formiran predmet - nije dodan u listu predmeta.");
             for (int i = 0; i < predmeti.Count; i++)
