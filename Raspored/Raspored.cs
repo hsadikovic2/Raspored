@@ -4,24 +4,25 @@ using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Raspored.Interfaces;
 
 namespace Raspored
 {
     internal class Raspored
     {
-        private List<TerminUcenja> termini;
-        private List<Ispit> ispiti;
-        private List<Predmet> predmeti;
+        private List<ITerminUcenja> termini;
+        private List<IIspit> ispiti;
+        private List<IPredmet> predmeti;
 
         public Raspored()
         {
-            termini = new List<TerminUcenja>();
-            ispiti = new List<Ispit>();
-            predmeti = new List<Predmet>();
+            termini = new List<ITerminUcenja>();
+            ispiti = new List<IIspit>();
+            predmeti = new List<IPredmet>();
         }
-        public List<Predmet> Predmeti => predmeti;
-        public List<Ispit> Ispiti => ispiti;
-        public List<TerminUcenja> Termini => termini;
+        public List<IPredmet> Predmeti => predmeti;
+        public List<IIspit> Ispiti => ispiti;
+        public List<ITerminUcenja> Termini => termini;
 
         public void DodajPredmet(Predmet predmet)
         {
@@ -33,7 +34,7 @@ namespace Raspored
             predmeti.Add(predmet);
         }
 
-        public void DodajTermin(TerminUcenja termin)
+        public void DodajTermin(ITerminUcenja termin)
         {
             if (termin == null)
             {
@@ -41,7 +42,7 @@ namespace Raspored
             }
             for (int i=0; i<termini.Count; i++)
             {
-                TerminUcenja t = termini[i];
+                ITerminUcenja t = termini[i];
                 // Provjeravamo samo termine istog dana
                 if (t.Datum == termin.Datum)
                 {
@@ -56,14 +57,14 @@ namespace Raspored
             termini.Add(termin);
         }
 
-        public void DodajIspit(Ispit ispit)
+        public void DodajIspit(IIspit ispit)
         {
             if (ispit == null) throw new Exception("Neispravno formiran ispit - nije dodan u listu ispita.");
             for (int i = 0; i < ispiti.Count; i++) {
                 if (ispiti[i] == ispit) throw new Exception("Ispit vec postoji u listi ispita.");
             }
             for (int i = 0; i < ispiti.Count; i++) {
-                Ispit t = ispiti[i];
+                IIspit t = ispiti[i];
                 if (t.Datum == ispit.Datum)
                 {
                     if (t.ProvjeriPreklapanje(ispit))
@@ -85,9 +86,9 @@ namespace Raspored
             DateOnly today = DateOnly.FromDateTime(DateTime.Now);
 
             // pomoćna metoda za filtriranje datuma
-            List<TerminUcenja> FilterByDate(Func<TerminUcenja, bool> predicate)
+            List<ITerminUcenja> FilterByDate(Func<ITerminUcenja, bool> predicate)
             {
-                List<TerminUcenja> result = new List<TerminUcenja>();
+                List<ITerminUcenja> result = new List<ITerminUcenja>();
                 foreach (var t in termini)
                     if (predicate(t))
                         result.Add(t);
@@ -95,7 +96,7 @@ namespace Raspored
             }
 
             // Ručno implementiran merge-sort algoritam
-            List<TerminUcenja> MergeSort(List<TerminUcenja> list, Comparison<TerminUcenja> cmp)
+            List<ITerminUcenja> MergeSort(List<ITerminUcenja> list, Comparison<ITerminUcenja> cmp)
             {
                 if (list.Count <= 1) return list;
                 int mid = list.Count / 2;
@@ -104,9 +105,9 @@ namespace Raspored
                 return Merge(left, right, cmp);
             }
 
-            List<TerminUcenja> Merge(List<TerminUcenja> left, List<TerminUcenja> right, Comparison<TerminUcenja> cmp)
+            List<ITerminUcenja> Merge(List<ITerminUcenja> left, List<ITerminUcenja> right, Comparison<ITerminUcenja> cmp)
             {
-                List<TerminUcenja> result = new List<TerminUcenja>();
+                List<ITerminUcenja> result = new List<ITerminUcenja>();
                 int i = 0, j = 0;
                 while (i < left.Count && j < right.Count)
                 {
@@ -178,7 +179,7 @@ namespace Raspored
                     for (int i = 0; i < 7; i++)
                     {
                         DateOnly dan = startOfWeek.AddDays(i);
-                        List<TerminUcenja> terminiDana = new List<TerminUcenja>();
+                        List<ITerminUcenja> terminiDana = new List<ITerminUcenja>();
                         for (int j=0; j<sedmicni.Count; j++)
                         {
                             var t = sedmicni[j];
@@ -205,7 +206,7 @@ namespace Raspored
                 for (int d = 1; d <= daysInMonth; d++)
                 {
                     DateOnly date = new DateOnly(today.Year, today.Month, d);
-                    List<TerminUcenja> dnevni = new List<TerminUcenja>();
+                    List<ITerminUcenja> dnevni = new List<ITerminUcenja>();
                     for (int i=0; i<termini.Count; i++)
                     {
                         var t = termini[i];

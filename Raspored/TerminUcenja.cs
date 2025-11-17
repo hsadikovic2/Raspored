@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Raspored.Interfaces;
+using System;
 
 using System.Collections.Generic;
 using System.Linq;
@@ -7,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace Raspored
 {
-    internal class TerminUcenja
+    internal class TerminUcenja : ITerminUcenja
     {
         private int id;
         private String predmetNaziv;
@@ -59,11 +60,10 @@ namespace Raspored
             return $"ID: {id}, Predmet: {predmetNaziv}, Datum: {datum}, Početak: {pocetak}, Trajanje: {trajanjeMin} min, Tema: {tema}, Metoda: {metodaRaspodjele}";
         }
 
-        public bool ProvjeriPreklapanje(TerminUcenja termin) {  
+        public bool ProvjeriPreklapanje(ITerminUcenja termin) {  
             var kraj = pocetak.AddMinutes(trajanjeMin);
             var drugiPocetak = termin.Pocetak;
             var drugiKraj = termin.Pocetak.AddMinutes(termin.TrajanjeMin);
-
             return !(kraj <= drugiPocetak || pocetak >= drugiKraj);
         }
 

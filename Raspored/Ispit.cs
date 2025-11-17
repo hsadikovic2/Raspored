@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Raspored.Interfaces;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -6,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace Raspored
 {
-    internal class Ispit
+    internal class Ispit : IIspit
     {
         private int id;
         private string predmetNaziv;
@@ -51,18 +52,18 @@ namespace Raspored
         }
 
         /// Provjerava preklapanje dva ispita istog dana
-        public bool ProvjeriPreklapanje(Ispit other)
+        public bool ProvjeriPreklapanje(IIspit other)
         {
             if (other == null) return true;
 
-            if (this.datum != other.datum)
+            if (this.datum != other.Datum)
                 return true; // nisu isti dan → mogu se održati
 
             var start1 = this.pocetak;
             var end1 = this.pocetak.AddMinutes(this.trajanjeMin);
 
-            var start2 = other.pocetak;
-            var end2 = other.pocetak.AddMinutes(other.trajanjeMin);
+            var start2 = other.Pocetak;
+            var end2 = other.Pocetak.AddMinutes(other.TrajanjeMin);
 
             // logika preklapanja
             bool overlap = start1 < end2 && start2 < end1;

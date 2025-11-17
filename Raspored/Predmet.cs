@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Raspored.Interfaces;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -6,15 +7,15 @@ using System.Threading.Tasks;
 
 namespace Raspored
 {
-    internal class Predmet
+    internal class Predmet : IPredmet
     {
         private String naziv;
         private int ects;
         private String kod;
         private int brojPredavanja;
         private int brojLabova;
-        private List<TerminUcenja> termini;
-        private List<Ispit> ispiti;
+        private List<ITerminUcenja> termini;
+        private List<IIspit> ispiti;
 
         #region Getteri
         public string Naziv { get => naziv; }
@@ -22,8 +23,8 @@ namespace Raspored
         public string Kod { get => kod; }
         public int BrojPredavanja { get => brojPredavanja; }
         public int BrojLabova { get => brojLabova; }
-        public List<TerminUcenja> Termini { get => termini; }
-        public List<Ispit> Ispiti { get => ispiti; }
+        public List<ITerminUcenja> Termini { get => termini; }
+        public List<IIspit> Ispiti { get => ispiti; }
         #endregion
 
         #region Konstruktor
@@ -49,8 +50,8 @@ namespace Raspored
             this.kod = kod;
             this.brojPredavanja = brojPredavanja;
             this.brojLabova = brojLabova;
-            termini = new List<TerminUcenja>();
-            ispiti = new List<Ispit>();
+            termini = new List<ITerminUcenja>();
+            ispiti = new List<IIspit>();
         }
         #endregion
 
@@ -148,7 +149,7 @@ namespace Raspored
         }
 
 
-        public void DodajTermin(TerminUcenja termin)
+        public void DodajTermin(ITerminUcenja termin)
         {
             if (termin != null && termin.PredmetNaziv == this.naziv)
             {
@@ -160,7 +161,7 @@ namespace Raspored
             }
         }
 
-        public void DodajIspit(Ispit ispit)
+        public void DodajIspit(IIspit ispit)
         {
             if (ispit != null && ispit.PredmetNaziv == this.naziv)
             {
