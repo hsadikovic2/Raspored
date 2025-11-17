@@ -1,48 +1,47 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
-<OverlapSet>
-	<Overlap>
+<Root>
+	<OverlapSet>
 		<Start1>10:00</Start1>
 		<Duration1>60</Duration1>
 		<Start2>10:15</Start2>
 		<Duration2>30</Duration2>
 		<ExpectedResult>Throws</ExpectedResult>
 		<Description>Full overlap (T2 inside T1)</Description>
-	</Overlap>
+	</OverlapSet>
 
-	<Overlap>
+	<OverlapSet>
 		<Start1>10:00</Start1>
 		<Duration1>60</Duration1>
 		<Start2>10:59</Start2>
 		<Duration2>10</Duration2>
 		<ExpectedResult>Throws</ExpectedResult>
 		<Description>Partial overlap (T2 starts 1 minute before T1 ends)</Description>
-	</Overlap>
+	</OverlapSet>
 
-	<Overlap>
+	<OverlapSet>
 		<Start1>10:00</Start1>
 		<Duration1>60</Duration1>
 		<Start2>11:00</Start2>
 		<Duration2>30</Duration2>
 		<ExpectedResult>Success</ExpectedResult>
 		<Description>Boundary condition: T2 starts exactly when T1 ends (No overlap)</Description>
-	</Overlap>
+	</OverlapSet>
 
-	<Overlap>
+	<OverlapSet>
 		<Start1>10:00</Start1>
 		<Duration1>60</Duration1>
 		<Start2>09:00</Start2>
 		<Duration2>60</Duration2>
 		<ExpectedResult>Success</ExpectedResult>
 		<Description>Boundary condition: T2 ends exactly when T1 starts (No overlap)</Description>
-	</Overlap>
+	</OverlapSet>
 
-	<Overlap>
+	<OverlapSet>
 		<Start1>10:00</Start1>
 		<Duration1>60</Duration1>
 		<Start2>09:30</Start2>
 		<Duration2>45</Duration2>
 		<ExpectedResult>Throws</ExpectedResult>
 		<Description>Partial overlap (T2 ends 15 minutes after T1 starts)</Description>
-	</Overlap>
-
-</OverlapSet>
+	</OverlapSet>
+</Root>

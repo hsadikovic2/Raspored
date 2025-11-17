@@ -2,6 +2,7 @@
 using Raspored;
 using System;
 using System.Net;
+using System.Xml.Linq;
 
 namespace TestProject.RasporedTests
 {
@@ -11,6 +12,55 @@ namespace TestProject.RasporedTests
         private Raspored.Raspored raspored;
         private DateOnly danas, today;
         public TestContext TestContext { get; set; }
+
+        public static IEnumerable<object[]> LoadXmlOverlapData()
+        {
+            string path = Path.Combine(AppContext.BaseDirectory, "RasporedTests", "OverlapTermini.xml");
+            var doc = XDocument.Load(path);
+
+            foreach (var node in doc.Root.Elements("OverlapSet"))
+            {
+                yield return new object[]
+                {
+                    TimeOnly.Parse(node.Element("Start1").Value),
+                    int.Parse(node.Element("Duration1").Value),
+                    TimeOnly.Parse(node.Element("Start2").Value),
+                    int.Parse(node.Element("Duration2").Value),
+                    node.Element("ExpectedResult").Value,
+                    node.Element("Description").Value
+                };
+            }
+        }
+
+        public static IEnumerable<object[]> GetPredmetData()
+        {
+            string csvPath = Path.Combine(AppContext.BaseDirectory, "RasporedTests", "PredmetData.csv");
+            if (!File.Exists(csvPath))
+            {
+                throw new FileNotFoundException($"CSV file not found at: {csvPath}. Please ensure its 'Copy to Output Directory' property is set to 'Copy always'.");
+            }
+
+            // Read all lines, skip the header (first line)
+            var lines = File.ReadAllLines(csvPath).Skip(1);
+
+            foreach (var line in lines)
+            {
+                var values = line.Split(',');
+
+                // Basic validation (must have 6 columns)
+                if (values.Length != 6) continue;
+
+                yield return new object[]
+                {
+                    values[0].Trim(), // Name (string)
+                    int.Parse(values[1].Trim()), // ECTS (int)
+                    values[2].Trim(), // Code (string)
+                    int.Parse(values[3].Trim()), // Duration (int)
+                    int.Parse(values[4].Trim()), // Year (int)
+                    values[5].Trim() // ExpectedResult (string)
+                };
+            }
+        }
 
         [TestInitialize]
         public void Setup()
@@ -24,6 +74,7 @@ namespace TestProject.RasporedTests
         //  DodajPredmet tests
         // -----------------------
 
+        /*
         [TestMethod]
         public void DodajPredmet_Valid_AddsToList()
         {
@@ -32,6 +83,38 @@ namespace TestProject.RasporedTests
 
             Assert.AreEqual(1, raspored.Predmeti.Count);
             Assert.AreSame(p, raspored.Predmeti[0]);
+        }
+        */
+
+        [TestMethod]
+        [DynamicData(nameof(GetPredmetData), DynamicDataSourceType.Method)]
+        public void DodajPredmet_Valid_AddsToList_CSV(string name, int ects, string code, int duration, int year, string expectedResult)
+        {
+            var p = new Predmet(name, ects, code, duration, year);
+
+            if (expectedResult == "Success")
+            {
+                // ASSERT for successful addition
+                raspored.DodajPredmet(p);
+                Assert.AreEqual(1, raspored.Predmeti.Count, $"Expected 1 subject, but found {raspored.Predmeti.Count}");
+                Assert.AreSame(p, raspored.Predmeti[0], "The added subject was not the same instance.");
+            }
+            else if (expectedResult == "Throw_Invalid")
+            {
+                // ASSERT for construction exception (e.g., negative duration, invalid ECTS)
+                // Note: If the exception happens in the Predmet constructor, this assertion must be wrapped around the constructor call.
+                // Assuming the constructor handles basic validation:
+                Assert.Fail($"Test setup error: Invalid Predmet data ({name}) should have been caught in constructor or loader.");
+            }
+            else if (expectedResult == "Throw_Duplicate")
+            {
+                // To test duplicates, we must add it once successfully first.
+                raspored.DodajPredmet(p); // First successful add
+                Assert.ThrowsException<Exception>(() =>
+                {
+                    raspored.DodajPredmet(p); // Second add should throw
+                }, $"Expected Duplicate Exception for subject: {name}");
+            }
         }
 
         [TestMethod]
@@ -76,7 +159,7 @@ namespace TestProject.RasporedTests
             });
         }
 
-        [TestMethod]
+        /*[TestMethod]
         public void DodajTermin_OverlappingSameDay_Throws()
         {
             var t1 = new TerminUcenja("Matematika", new DateOnly(2025, 12, 12), new TimeOnly(12, 0), 60, "tema", "metoda", new List<(int, string)>());
@@ -88,7 +171,34 @@ namespace TestProject.RasporedTests
             {
                 raspored.DodajTermin(t2);
             });
+        }*/
+
+        // --- Data-Driven Test Preklapanja ---
+        [DataTestMethod]
+        [DynamicData(nameof(LoadXmlOverlapData), DynamicDataSourceType.Method)]
+        public void DodajTermin_OverlapValidation_XML(
+            TimeOnly start1, int duration1,
+            TimeOnly start2, int duration2,
+            string expectedResult, string description)
+        {
+            // Arrange
+            var t1 = new TerminUcenja("Termin 1", today.AddDays(1), start1, duration1, "tema", "metoda", new());
+            raspored.DodajTermin(t1);
+
+            var t2 = new TerminUcenja("Termin 2", today.AddDays(1), start2, duration2, "tema", "metoda", new());
+
+            // Act & Assert
+            if (expectedResult == "Throws")
+            {
+                Assert.ThrowsException<Exception>(() => raspored.DodajTermin(t2), description);
+            }
+            else
+            {
+                raspored.DodajTermin(t2);
+                Assert.AreEqual(2, raspored.Termini.Count, description);
+            }
         }
+
 
         // -----------------------
         //  DodajIspit tests
