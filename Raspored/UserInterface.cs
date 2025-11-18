@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading;
+using System.Diagnostics.CodeAnalysis;
 
 namespace Raspored
 {
+    [ExcludeFromCodeCoverage]
     internal class UserInterface
     {
         private Raspored raspored;
