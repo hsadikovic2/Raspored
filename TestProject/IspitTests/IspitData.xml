@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Tests>
+	<TestCase Predmet="Matematika" Trajanje="60" Bodovi="50" Tehnika="Oralno" />
+	<TestCase Predmet="Fizika" Trajanje="90" Bodovi="100" Tehnika="Pismeno" />
+	<TestCase Predmet="Hemija" Trajanje="45" Bodovi="30" Tehnika="Usmeno" />
+</Tests>
