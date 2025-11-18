@@ -6,7 +6,7 @@ using System;
 using System.Net;
 using System.Xml.Linq;
 
-namespace TestProject.RasporedTests
+namespace RasporedTests
 {
     [TestClass]
     public class RasporedTest

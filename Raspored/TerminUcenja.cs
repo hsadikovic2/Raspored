@@ -71,9 +71,6 @@ namespace Raspored
             List <(int, String)>  raspodjela = new List<(int, String)>();
             int remainingTime = ukupnoTrajanjeMin;
 
-
-
-
             for(int i = 0; i < blokovi.Count; i++) {
                 if (remainingTime <= 0) break;
                 int dodijeljenoVrijeme = Math.Min(blokovi[i].Item1, remainingTime);
@@ -81,9 +78,6 @@ namespace Raspored
                 remainingTime -= dodijeljenoVrijeme;
             }
 
-
-           
-        
             return raspodjela; 
         }
     }

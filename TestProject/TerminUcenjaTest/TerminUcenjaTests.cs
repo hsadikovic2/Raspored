@@ -5,7 +5,7 @@ using Raspored.Interfaces;
 using System;
 using System.Collections.Generic;
 
-namespace TestProject.TerminUcenjaTest
+namespace TerminUcenjaTest
 {
     [TestClass]
     public class TerminUcenjaTests

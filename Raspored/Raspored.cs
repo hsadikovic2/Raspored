@@ -232,6 +232,13 @@ namespace Raspored
             return sb.ToString();
         }
 
+        // TDD implementirana funkcija - testovi u TestProject/RasporedTests
+        public int IzracunajUkupneMinuteUSedmici(int godina, int sedmica)
+        {
+            return 0;
+        }
+
+
         // --- Pomoćne funkcije ---
         private static string[] CreateArray(int n, string value)
         {
