@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace Raspored
 {
-    internal class Predmet : IPredmet
+    public class Predmet : IPredmet
     {
         private String naziv;
         private int ects;

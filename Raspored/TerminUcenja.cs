@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace Raspored
 {
-    internal class TerminUcenja : ITerminUcenja
+    public class TerminUcenja : ITerminUcenja
     {
         private int id;
         private String predmetNaziv;

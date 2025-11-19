@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace Raspored
 {
-    internal class Ispit : IIspit
+    public class Ispit : IIspit
     {
         private int id;
         private string predmetNaziv;

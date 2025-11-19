@@ -1,0 +1,149 @@
+﻿<TestCases>
+	<TestCase>
+		<!-- Input lists -->
+		<TerminUcenjaList>
+			<TerminUcenja>
+				<PredmetNaziv>Osnove elektrotehnike</PredmetNaziv>
+				<Datum>2025-11-21</Datum>
+				<Pocetak>10:00</Pocetak>
+				<TrajanjeMin>60</TrajanjeMin>
+				<Tema>Optics</Tema>
+				<MetodaRaspodjele>Online</MetodaRaspodjele>
+				<Blokovi>
+					<Blok>
+						<Index>1</Index>
+						<Naziv>Block1</Naziv>
+					</Blok>
+				</Blokovi>
+			</TerminUcenja>
+			<TerminUcenja>
+				<PredmetNaziv>Osnove elektrotehnike</PredmetNaziv>
+				<Datum>2025-11-20</Datum>
+				<Pocetak>15:00</Pocetak>
+				<TrajanjeMin>60</TrajanjeMin>
+				<Tema>Atoms</Tema>
+				<MetodaRaspodjele>Online</MetodaRaspodjele>
+				<Blokovi>
+					<Blok>
+						<Index>1</Index>
+						<Naziv>Block1</Naziv>
+					</Blok>
+				</Blokovi>
+			</TerminUcenja>
+			<TerminUcenja>
+				<PredmetNaziv>Osnove elektrotehnike</PredmetNaziv>
+				<Datum>2025-11-20</Datum>
+				<Pocetak>20:00</Pocetak>
+				<TrajanjeMin>90</TrajanjeMin>
+				<Tema>Algebra</Tema>
+				<MetodaRaspodjele>Online</MetodaRaspodjele>
+				<Blokovi>
+					<Blok>
+						<Index>1</Index>
+						<Naziv>Block1</Naziv>
+					</Blok>
+				</Blokovi>
+			</TerminUcenja>
+		</TerminUcenjaList>
+
+		<IspitList>
+			<Ispit>
+				<PredmetNaziv>Osnove elektrotehnike</PredmetNaziv>
+				<Datum>2025-11-21</Datum>
+				<Pocetak>18:00</Pocetak>
+				<TrajanjeMin>120</TrajanjeMin>
+				<BodoviIspita>100</BodoviIspita>
+				<TehnikaProvjere>Usmeni</TehnikaProvjere>
+			</Ispit>
+			<Ispit>
+				<PredmetNaziv>Osnove elektrotehnike</PredmetNaziv>
+				<Datum>2025-11-21</Datum>
+				<Pocetak>09:00</Pocetak>
+				<TrajanjeMin>120</TrajanjeMin>
+				<BodoviIspita>100</BodoviIspita>
+				<TehnikaProvjere>Usmeni</TehnikaProvjere>
+			</Ispit>
+			<Ispit>
+				<PredmetNaziv>Osnove elektrotehnike</PredmetNaziv>
+				<Datum>2025-11-20</Datum>
+				<Pocetak>11:00</Pocetak>
+				<TrajanjeMin>90</TrajanjeMin>
+				<BodoviIspita>90</BodoviIspita>
+				<TehnikaProvjere>Praktični</TehnikaProvjere>
+			</Ispit>
+		</IspitList>
+
+		<!-- Expected sorted lists -->
+		<ExpectedTerminUcenjaList>
+			<TerminUcenja>
+				<PredmetNaziv>Osnove elektrotehnike</PredmetNaziv>
+				<Datum>2025-11-20</Datum>
+				<Pocetak>15:00</Pocetak>
+				<TrajanjeMin>60</TrajanjeMin>
+				<Tema>Atoms</Tema>
+				<MetodaRaspodjele>Online</MetodaRaspodjele>
+				<Blokovi>
+					<Blok>
+						<Index>1</Index>
+						<Naziv>Block1</Naziv>
+					</Blok>
+				</Blokovi>
+			</TerminUcenja>
+			<TerminUcenja>
+				<PredmetNaziv>Osnove elektrotehnike</PredmetNaziv>
+				<Datum>2025-11-20</Datum>
+				<Pocetak>20:00</Pocetak>
+				<TrajanjeMin>90</TrajanjeMin>
+				<Tema>Algebra</Tema>
+				<MetodaRaspodjele>Online</MetodaRaspodjele>
+				<Blokovi>
+					<Blok>
+						<Index>1</Index>
+						<Naziv>Block1</Naziv>
+					</Blok>
+				</Blokovi>
+			</TerminUcenja>
+			<TerminUcenja>
+				<PredmetNaziv>Osnove elektrotehnike</PredmetNaziv>
+				<Datum>2025-11-21</Datum>
+				<Pocetak>10:00</Pocetak>
+				<TrajanjeMin>60</TrajanjeMin>
+				<Tema>Optics</Tema>
+				<MetodaRaspodjele>Online</MetodaRaspodjele>
+				<Blokovi>
+					<Blok>
+						<Index>1</Index>
+						<Naziv>Block1</Naziv>
+					</Blok>
+				</Blokovi>
+			</TerminUcenja>
+		</ExpectedTerminUcenjaList>
+
+		<ExpectedIspitList>
+			<Ispit>
+				<PredmetNaziv>Osnove elektrotehnike</PredmetNaziv>
+				<Datum>2025-11-20</Datum>
+				<Pocetak>11:00</Pocetak>
+				<TrajanjeMin>90</TrajanjeMin>
+				<BodoviIspita>90</BodoviIspita>
+				<TehnikaProvjere>Praktični</TehnikaProvjere>
+			</Ispit>
+			<Ispit>
+				<PredmetNaziv>Osnove elektrotehnike</PredmetNaziv>
+				<Datum>2025-11-21</Datum>
+				<Pocetak>09:00</Pocetak>
+				<TrajanjeMin>120</TrajanjeMin>
+				<BodoviIspita>100</BodoviIspita>
+				<TehnikaProvjere>Usmeni</TehnikaProvjere>
+			</Ispit>
+			<Ispit>
+				<PredmetNaziv>Osnove elektrotehnike</PredmetNaziv>
+				<Datum>2025-11-21</Datum>
+				<Pocetak>18:00</Pocetak>
+				<TrajanjeMin>120</TrajanjeMin>
+				<BodoviIspita>100</BodoviIspita>
+				<TehnikaProvjere>Usmeni</TehnikaProvjere>
+			</Ispit>
+		</ExpectedIspitList>
+	</TestCase>
+</TestCases>
