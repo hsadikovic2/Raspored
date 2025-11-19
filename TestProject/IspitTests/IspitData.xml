@@ -1,6 +1,18 @@
-<?xml version="1.0" encoding="utf-8" ?>
-<Tests>
-	<TestCase Predmet="Matematika" Trajanje="60" Bodovi="50" Tehnika="Oralno" />
-	<TestCase Predmet="Fizika" Trajanje="90" Bodovi="100" Tehnika="Pismeno" />
-	<TestCase Predmet="Hemija" Trajanje="45" Bodovi="30" Tehnika="Usmeno" />
-</Tests>
+<IspitData>
+	<Set>
+		<Start1>12:00</Start1>
+		<Duration1>60</Duration1>
+		<Start2>12:30</Start2>
+		<Duration2>60</Duration2>
+		<Expected>Throws</Expected>
+		<Description>Partial overlap should fail</Description>
+	</Set>
+	<Set>
+		<Start1>10:00</Start1>
+		<Duration1>60</Duration1>
+		<Start2>12:30</Start2>
+		<Duration2>60</Duration2>
+		<Expected>OK</Expected>
+		<Description>No overlap OK</Description>
+	</Set>
+</IspitData>

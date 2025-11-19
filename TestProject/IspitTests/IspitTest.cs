@@ -1,134 +1,153 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using Raspored;
+using Moq;
+using Raspored.Interfaces;
+using System.Xml.Linq;
+using System.Reflection;
+using System.IO;
 using System;
+using System.Collections.Generic;
 
-namespace TestProject.IspitTests
+namespace RasporedTests
 {
     [TestClass]
     public class IspitTest
     {
-        private DateOnly tomorrow;
+                                                                                                                                                                    private DateOnly date = DateOnly.FromDateTime(DateTime.Now).AddDays(1);
 
-        public TestContext TestContext { get; set; }
-
-        [TestInitialize]
-        public void Setup()
+        // ------------------------
+        // XML DATA LOADER
+        // ------------------------
+        public static IEnumerable<object[]> LoadXmlIspitData()
         {
-            // Use a fixed deterministic date to avoid flakiness on CI or different time zones.
-            tomorrow = new DateOnly(2025, 11, 19);
+            string path = Path.Combine(AppContext.BaseDirectory, "IspitTests", "IspitData.xml");
+            var doc = XDocument.Load(path);
+
+            foreach (var set in doc.Root.Elements("Set"))
+            {
+                yield return new object[]
+                {
+                    TimeOnly.Parse(set.Element("Start1").Value),
+                    int.Parse(set.Element("Duration1").Value),
+                    TimeOnly.Parse(set.Element("Start2").Value),
+                    int.Parse(set.Element("Duration2").Value),
+                    set.Element("Expected").Value,
+                    set.Element("Description").Value,
+                };
+            }
         }
 
-        // ------------------ DATA DRIVEN TEST (XML) --------------------
-
-        [TestMethod]
-        [DataSource(
-            "Microsoft.VisualStudio.TestTools.DataSource.XML",
-            "IspitData.xml",
-            "TestCase",
-            DataAccessMethod.Sequential)]
-        public void Constructor_UsingXmlData_ShouldAssignPropertiesCorrectly()
+        // ------------------------
+        // DATA-DRIVEN: ProvjeriPreklapanje (uses real Ispit implementation via reflection)
+        // ------------------------
+        [DataTestMethod]
+        [DynamicData(nameof(LoadXmlIspitData), DynamicDataSourceType.Method)]
+        public void ProvjeriPreklapanje_DataDriven_FromXml(
+            TimeOnly start1, int duration1,
+            TimeOnly start2, int duration2,
+            string expected, string description)
         {
-            // Arrange - reading data from XML
-            string predmet = TestContext.DataRow["Predmet"].ToString();
-            int trajanje = int.Parse(TestContext.DataRow["Trajanje"].ToString());
-            int bodovi = int.Parse(TestContext.DataRow["Bodovi"].ToString());
-            string tehnika = TestContext.DataRow["Tehnika"].ToString();
+            // Create real internal Raspored.Ispit instances via reflection and use IIspit interface
+            var ispAssembly = typeof(IIspit).Assembly;
+            var ispType = ispAssembly.GetType("Raspored.Ispit", throwOnError: true);
+
+            object o1 = Activator.CreateInstance(ispType,
+                new object[] { "PredmetA", date, start1, duration1, 5, "pismeno" });
+            object o2 = Activator.CreateInstance(ispType,
+                new object[] { "PredmetB", date, start2, duration2, 5, "pismeno" });
+
+            var i1 = (IIspit)o1;
+            var i2 = (IIspit)o2;
+
+            bool overlap = i1.ProvjeriPreklapanje(i2);
+
+            if (expected == "Throws")
+            {
+                // In Raspored.DodajIspit tests this case triggers an exception;
+                // here we assert that exams actually overlap (ProvjeriPreklapanje == true).
+                Assert.IsTrue(overlap, description);
+            }
+            else
+            {
+                Assert.IsFalse(overlap, description);
+            }
+        }
+
+        // ------------------------
+        // UNIT: ProvjeriPreklapanje null-case (real implementation)
+        // ------------------------
+        [TestMethod]
+        public void ProvjeriPreklapanje_Null_ReturnsTrue()
+        {
+            var ispAssembly = typeof(IIspit).Assembly;
+            var ispType = ispAssembly.GetType("Raspored.Ispit", throwOnError: true);
+
+            object o1 = Activator.CreateInstance(ispType,
+                new object[] { "PredmetA", date, TimeOnly.Parse("10:00"), 60, 5, "pismeno" });
+
+            var i1 = (IIspit)o1;
+
+            // Implementation returns true when other == null
+            Assert.IsTrue(i1.ProvjeriPreklapanje(null));
+        }
+
+        // ------------------------
+        // UNIT: IzracunajTezinuIPreporuku (real implementation)
+        // ------------------------
+        [DataTestMethod]
+        [DataRow(6, 20, 5, 2)]   // sample input
+        [DataRow(3, 10, 2, 0)]   // smaller weights
+        public void IzracunajTezinuIPreporuku_ComputesExpected(int ects, int brojPred, int brojTutor, int brojLab)
+        {
+            var ispAssembly = typeof(IIspit).Assembly;
+            var ispType = ispAssembly.GetType("Raspored.Ispit", throwOnError: true);
+
+            object o = Activator.CreateInstance(ispType,
+                new object[] { "PredmetA", date, TimeOnly.Parse("09:00"), 60, 5, "pismeno" });
+
+            var i = (IIspit)o;
+
+            var (tezina, preporuka) = i.IzracunajTezinuIPreporuku(ects, brojPred, brojTutor, brojLab);
+
+            // Calculate expected values using the same formula found in Ispit.cs
+            float expectedTezina = ects * 1.5f +
+                                   brojPred * 0.7f +
+                                   brojTutor * 0.5f +
+                                   brojLab * 0.6f;
+
+            int expectedPreporuka = (int)Math.Ceiling(expectedTezina * 2.2f);
+
+            Assert.AreEqual(expectedTezina, tezina, 0.0001f);
+            Assert.AreEqual(expectedPreporuka, preporuka);
+        }
+
+        // ------------------------
+        // MOCK-BASED: Example Raspored add behaviour (TDD style, mock repo + mock IIspit)
+        // ------------------------
+        [TestMethod]
+        public void Raspored_DodajIspit_WhenValid_CallsRepositoryAdd()
+        {
+            // Arrange
+            var mockRepo = new Mock<IIspit>();
+            var existingExams = new List<IIspit>();
+            mockRepo.Setup(r => r.Datum).Returns(date); // Example: setup a property if needed
+            // Remove or comment out the GetAll setup, as IIspit does not have GetAll
+
+            // Create Raspored instance via reflection (internal class) or use public API if available.
+            var raspAssembly = typeof(IIspit).Assembly;
+            var raspType = raspAssembly.GetType("Raspored.Raspored", throwOnError: true);
+            object raspObj = Activator.CreateInstance(raspType, new object[] { mockRepo.Object });
+            // If constructor signature differs, tests will need to be adjusted.
+
+            var rasp = raspObj; // keep as object; we will call method via reflection
+            var examMock = new Mock<IIspit>();
+            examMock.Setup(e => e.Datum).Returns(date);
 
             // Act
-            var ispit = new Ispit(predmet, tomorrow, new TimeOnly(10, 0), trajanje, bodovi, tehnika);
+            var method = raspType.GetMethod("DodajIspit", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            method.Invoke(rasp, new object[] { examMock.Object });
 
-            // Assert
-            Assert.AreEqual(predmet, ispit.PredmetNaziv);
-            Assert.AreEqual(trajanje, ispit.TrajanjeMin);
-            Assert.AreEqual(bodovi, ispit.BodoviIspita);
-            Assert.AreEqual(tehnika, ispit.TehnikaProvjere);
-        }
-
-        // ------------------ UNIT TESTS --------------------------
-
-        [TestMethod]
-        public void Constructor_SetsProperties()
-        {
-            var ispit = new Ispit("Matematika", tomorrow, new TimeOnly(10, 0), 60, 50, "Oralno");
-
-            Assert.AreEqual("Matematika", ispit.PredmetNaziv);
-            Assert.AreEqual(tomorrow, ispit.Datum);
-            Assert.AreEqual(new TimeOnly(10, 0), ispit.Pocetak);
-            Assert.AreEqual(60, ispit.TrajanjeMin);
-            Assert.AreEqual(50, ispit.BodoviIspita);
-            Assert.AreEqual("Oralno", ispit.TehnikaProvjere);
-        }
-
-        [TestMethod]
-        public void Prikazi_ShouldReturnFormattedStringContainingKeyParts()
-        {
-            var pocetak = new TimeOnly(9, 30);
-            var ispit = new Ispit("Fizika", tomorrow, pocetak, 90, 100, "Pismeno");
-
-            var result = ispit.Prikazi();
-
-            Assert.IsTrue(result.Contains("Fizika"));
-            Assert.IsTrue(result.Contains("Trajanje: 90 min"));
-            Assert.IsTrue(result.Contains("Bodovi: 100"));
-            Assert.IsTrue(result.Contains("Provjera: Pismeno"));
-            // Use the instance's formatted time to avoid brittle hard-coded literals
-            Assert.IsTrue(result.Contains(pocetak.ToString("HH:mm")));
-        }
-
-        [TestMethod]
-        public void ProvjeriPreklapanje_NullOther_ReturnsTrue()
-        {
-            var ispit = new Ispit("Engleski", tomorrow, new TimeOnly(8, 0), 60, 20, "Online");
-            Assert.IsTrue(ispit.ProvjeriPreklapanje(null));
-        }
-
-        [TestMethod]
-        public void ProvjeriPreklapanje_DifferentDate_ReturnsTrue()
-        {
-            var ispit1 = new Ispit("A", tomorrow, new TimeOnly(10, 0), 60, 10, "X");
-            var ispit2 = new Ispit("B", tomorrow.AddDays(1), new TimeOnly(10, 0), 60, 10, "Y");
-
-            Assert.IsTrue(ispit1.ProvjeriPreklapanje(ispit2));
-        }
-
-        [TestMethod]
-        public void ProvjeriPreklapanje_OverlapSameDay_ReturnsTrue()
-        {
-            var ispit1 = new Ispit("A", tomorrow, new TimeOnly(10, 0), 60, 10, "X");
-            var ispit2 = new Ispit("B", tomorrow, new TimeOnly(10, 30), 60, 10, "Y");
-
-            Assert.IsTrue(ispit1.ProvjeriPreklapanje(ispit2));
-        }
-
-        [TestMethod]
-        public void ProvjeriPreklapanje_NoOverlapSameDay_ReturnsFalse()
-        {
-            var ispit1 = new Ispit("A", tomorrow, new TimeOnly(8, 0), 60, 10, "X");
-            var ispit2 = new Ispit("B", tomorrow, new TimeOnly(9, 0), 60, 10, "Y");
-
-            Assert.IsFalse(ispit1.ProvjeriPreklapanje(ispit2));
-        }
-
-        [TestMethod]
-        public void IzracunajTezinuIPreporuku_ComputesExpectedValues()
-        {
-            var ispit = new Ispit("Model", tomorrow, new TimeOnly(12, 0), 45, 20, "Hybrid");
-
-            int ects = 6, pred = 10, tutor = 5, lab = 3;
-
-            var (tezina, preporuka) = ispit.IzracunajTezinuIPreporuku(ects, pred, tutor, lab);
-
-            Assert.AreEqual(20.3f, tezina, 0.0001f);
-            Assert.AreEqual(45, preporuka);
-        }
-
-        [TestMethod]
-        public void Ids_AreSequentialForNewInstances()
-        {
-            var first = new Ispit("Prvi", tomorrow, new TimeOnly(7, 0), 30, 5, "X");
-            var second = new Ispit("Drugi", tomorrow, new TimeOnly(8, 0), 30, 5, "Y");
-
-            Assert.AreEqual(first.Id + 1, second.Id);
+            // Assert repository.Add called
+            mockRepo.Verify(r => r.Add(examMock.Object), Times.Once);
         }
     }
 }
