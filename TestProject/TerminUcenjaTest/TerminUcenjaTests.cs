@@ -19,6 +19,9 @@ namespace Raspored.TerminUcenjaTest
         public void Setup()
         {
             today = DateOnly.FromDateTime(DateTime.Now);
+            typeof(TerminUcenja)
+                .GetField("nextId", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)
+                .SetValue(null, 1);
         }
 
         public static IEnumerable<object[]> LoadTestDataFromXml()
@@ -107,6 +110,9 @@ namespace Raspored.TerminUcenjaTest
             Assert.IsTrue(result.Contains(expectedResult));
         }
 
+
+
+       
         public static IEnumerable<object[]> LoadProvjeriPreklapanjeTestData()
         {
             string path = Path.Combine(AppContext.BaseDirectory, "TerminUcenjaTest", "TerminUcenjaTestData.xml");

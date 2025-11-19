@@ -56,8 +56,11 @@ namespace Raspored
 
 
 
-        public String Prikazi() {
-            return $"ID: {id}, Predmet: {predmetNaziv}, Datum: {datum}, Početak: {pocetak}, Trajanje: {trajanjeMin} min, Tema: {tema}, Metoda: {metodaRaspodjele}";
+        public String Prikazi()
+        {
+            return $"ID: {Id}, Predmet: {PredmetNaziv}, Datum: {Datum:yyyy-MM-dd}, " +
+                   $"Početak: {Pocetak:HH:mm}, Trajanje: {TrajanjeMin} min, " +
+                   $"Tema: {Tema}, Metoda: {MetodaRaspodjele}";
         }
 
         public bool ProvjeriPreklapanje(ITerminUcenja termin) {  

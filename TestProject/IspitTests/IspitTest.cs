@@ -124,30 +124,33 @@ namespace IspitTests
         // MOCK-BASED: Example Raspored add behaviour (TDD style, mock repo + mock IIspit)
         // ------------------------
         [TestMethod]
-        public void Raspored_DodajIspit_WhenValid_CallsRepositoryAdd()
+        public void Raspored_DodajIspit_WhenValid_AddsToList()
         {
-            // Arrange
-            var mockRepo = new Mock<IIspit>();
-            var existingExams = new List<IIspit>();
-            mockRepo.Setup(r => r.Datum).Returns(date); // Example: setup a property if needed
-            // Remove or comment out the GetAll setup, as IIspit does not have GetAll
-
-            // Create Raspored instance via reflection (internal class) or use public API if available.
+            // Arrange - kreiramo pravi Raspored objekat
             var raspAssembly = typeof(IIspit).Assembly;
             var raspType = raspAssembly.GetType("Raspored.Raspored", throwOnError: true);
-            object raspObj = Activator.CreateInstance(raspType, new object[] { mockRepo.Object });
-            // If constructor signature differs, tests will need to be adjusted.
+            object raspObj = Activator.CreateInstance(raspType); // Prazan konstruktor
 
-            var rasp = raspObj; // keep as object; we will call method via reflection
-            var examMock = new Mock<IIspit>();
-            examMock.Setup(e => e.Datum).Returns(date);
+            // Kreiramo pravi Ispit objekat
+            var ispitType = raspAssembly.GetType("Raspored.Ispit", throwOnError: true);
+            object ispitObj = Activator.CreateInstance(ispitType,
+                new object[] { "Matematika", date, TimeOnly.Parse("10:00"), 90, 5, "pismeno" });
 
-            // Act
-            var method = raspType.GetMethod("DodajIspit", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
-            method.Invoke(rasp, new object[] { examMock.Object });
+            var ispit = (IIspit)ispitObj;
 
-            // Assert repository.Add called
-            mockRepo.Verify(r => r.Add(examMock.Object), Times.Once);
+            // Dobijemo referencu na listu ispita
+            var ispitiProperty = raspType.GetProperty("Ispiti",
+                BindingFlags.Instance | BindingFlags.Public);
+
+            // Act - pozivamo DodajIspit
+            var dodajMethod = raspType.GetMethod("DodajIspit",
+                BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
+            dodajMethod.Invoke(raspObj, new object[] { ispit });
+
+            // Assert - provjeravamo da je ispit dodan u listu
+            var ispiti = (List<IIspit>)ispitiProperty.GetValue(raspObj);
+            Assert.AreEqual(1, ispiti.Count);
+            Assert.AreEqual(ispit, ispiti[0]);
         }
     }
 }

@@ -6,7 +6,7 @@
 		<TrajanjeMin>90</TrajanjeMin>
 		<Tema>Integrali</Tema>
 		<MetodaRaspodjele>Manual</MetodaRaspodjele>
-		<ExpectedResult>Matematika, 10:00, 90 min</ExpectedResult>
+		<ExpectedResult>ID: 1, Predmet: Matematika, Datum: 2025-11-20, Početak: 10:00, Trajanje: 90 min, Tema: Integrali, Metoda: Manual</ExpectedResult>
 	</PrikaziTest>
 	<ProvjeriPreklapanjeTest>
 		<Termin1>
@@ -64,4 +64,47 @@
 			</Blok>
 		</ExpectedResult>
 	</RaspodjeliVrijemeTest>
+	<Termin>
+		<PredmetNaziv>Matematika</PredmetNaziv>
+		<Datum>2025-11-20</Datum>
+		<Pocetak>10:00</Pocetak>
+		<TrajanjeMin>90</TrajanjeMin>
+		<Tema>Integrali</Tema>
+		<MetodaRaspodjele>Manual</MetodaRaspodjele>
+		<Blokovi>
+			<Blok>
+				<Trajanje>30</Trajanje>
+				<Opis>Blok 1</Opis>
+			</Blok>
+			<Blok>
+				<Trajanje>30</Trajanje>
+				<Opis>Blok 2</Opis>
+			</Blok>
+			<Blok>
+				<Trajanje>30</Trajanje>
+				<Opis>Blok 3</Opis>
+			</Blok>
+		</Blokovi>
+		<ExpectedResult>Success</ExpectedResult>
+	</Termin>
+	<Termin>
+		<PredmetNaziv>Fizika</PredmetNaziv>
+		<Datum>2025-11-18</Datum>
+		<Pocetak>09:00</Pocetak>
+		<TrajanjeMin>-10</TrajanjeMin>
+		<Tema>Kinematika</Tema>
+		<MetodaRaspodjele>Manual</MetodaRaspodjele>
+		<Blokovi />
+		<ExpectedResult>Throw_InvalidDuration</ExpectedResult>
+	</Termin>
+	<Termin>
+		<PredmetNaziv>Hemija</PredmetNaziv>
+		<Datum>2025-11-15</Datum>
+		<Pocetak>08:00</Pocetak>
+		<TrajanjeMin>60</TrajanjeMin>
+		<Tema>Organska</Tema>
+		<MetodaRaspodjele>Manual</MetodaRaspodjele>
+		<Blokovi />
+		<ExpectedResult>Throw_InvalidDate</ExpectedResult>
+	</Termin>
 </TestData>
