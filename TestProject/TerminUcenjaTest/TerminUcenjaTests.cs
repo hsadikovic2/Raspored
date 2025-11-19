@@ -4,8 +4,11 @@ using Raspored;
 using Raspored.Interfaces;
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Xml.Linq;
 
-namespace TerminUcenjaTest
+namespace Raspored.TerminUcenjaTest
 {
     [TestClass]
     public class TerminUcenjaTests
@@ -18,24 +21,32 @@ namespace TerminUcenjaTest
             today = DateOnly.FromDateTime(DateTime.Now);
         }
 
-        public static IEnumerable<object[]> GetTerminData()
+        public static IEnumerable<object[]> LoadTestDataFromXml()
         {
-            yield return new object[]
+            string path = Path.Combine(AppContext.BaseDirectory, "TerminUcenjaTestData.xml");
+            var doc = XDocument.Load(path);
+
+            foreach (var termin in doc.Root.Elements("Termin"))
             {
-                "Matematika", DateOnly.FromDateTime(DateTime.Now.AddDays(1)), new TimeOnly(10, 0), 90, "Integrali", "Manual", new List<(int, string)>(), "Success"
-            };
-            yield return new object[]
-            {
-                "Matematika", DateOnly.FromDateTime(DateTime.Now.AddDays(-1)), new TimeOnly(10, 0), 90, "Integrali", "Manual", new List<(int, string)>(), "Throw_InvalidDate"
-            };
-            yield return new object[]
-            {
-                "Matematika", DateOnly.FromDateTime(DateTime.Now.AddDays(1)), new TimeOnly(10, 0), 0, "Integrali", "Manual", new List<(int, string)>(), "Throw_InvalidDuration"
-            };
+                yield return new object[]
+                {
+                    termin.Element("PredmetNaziv").Value,
+                    DateOnly.Parse(termin.Element("Datum").Value),
+                    TimeOnly.Parse(termin.Element("Pocetak").Value),
+                    int.Parse(termin.Element("TrajanjeMin").Value),
+                    termin.Element("Tema").Value,
+                    termin.Element("MetodaRaspodjele").Value,
+                    termin.Element("Blokovi").Elements("Blok").Select(b => (
+                        int.Parse(b.Element("Trajanje").Value),
+                        b.Element("Opis").Value
+                    )).ToList(),
+                    termin.Element("ExpectedResult").Value
+                };
+            }
         }
 
         [TestMethod]
-        [DynamicData(nameof(GetTerminData), DynamicDataSourceType.Method)]
+        [DynamicData(nameof(LoadTestDataFromXml), DynamicDataSourceType.Method)]
         public void Constructor_ValidationTests(string predmetNaziv, DateOnly datum, TimeOnly pocetak, int trajanjeMin, string tema, string metodaRaspodjele, List<(int, string)> blokovi, string expectedResult)
         {
             if (expectedResult == "Success")
@@ -62,78 +73,117 @@ namespace TerminUcenjaTest
             }
         }
 
+        public static IEnumerable<object[]> LoadPrikaziTestData()
+        {
+            string path = Path.Combine(AppContext.BaseDirectory, "TerminUcenjaTestData.xml");
+            var doc = XDocument.Load(path);
+
+            foreach (var test in doc.Root.Elements("PrikaziTest"))
+            {
+                yield return new object[]
+                {
+                    test.Element("PredmetNaziv").Value,
+                    DateOnly.Parse(test.Element("Datum").Value),
+                    TimeOnly.Parse(test.Element("Pocetak").Value),
+                    int.Parse(test.Element("TrajanjeMin").Value),
+                    test.Element("Tema").Value,
+                    test.Element("MetodaRaspodjele").Value,
+                    test.Element("ExpectedResult").Value
+                };
+            }
+        }
+
         [TestMethod]
-        public void Prikazi_ShouldReturnFormattedString()
+        [DynamicData(nameof(LoadPrikaziTestData), DynamicDataSourceType.Method)]
+        public void Prikazi_ShouldReturnFormattedString(string predmetNaziv, DateOnly datum, TimeOnly pocetak, int trajanjeMin, string tema, string metodaRaspodjele, string expectedResult)
         {
             // Arrange
-            var termin = new TerminUcenja(
-                "Matematika",
-                today.AddDays(1),
-                new TimeOnly(10, 0),
-                90,
-                "Integrali",
-                "Manual",
-                new List<(int, string)>());
+            var termin = new TerminUcenja(predmetNaziv, datum, pocetak, trajanjeMin, tema, metodaRaspodjele, new List<(int, string)>());
 
             // Act
             var result = termin.Prikazi();
 
             // Assert
-            Assert.IsTrue(result.Contains("Matematika"));
-            Assert.IsTrue(result.Contains("10:00"));
-            Assert.IsTrue(result.Contains("90 min"));
+            Assert.IsTrue(result.Contains(expectedResult));
+        }
+
+        public static IEnumerable<object[]> LoadProvjeriPreklapanjeTestData()
+        {
+            string path = Path.Combine(AppContext.BaseDirectory, "TerminUcenjaTestData.xml");
+            var doc = XDocument.Load(path);
+
+            foreach (var test in doc.Root.Elements("ProvjeriPreklapanjeTest"))
+            {
+                yield return new object[]
+                {
+                    test.Element("Termin1").Element("PredmetNaziv").Value,
+                    DateOnly.Parse(test.Element("Termin1").Element("Datum").Value),
+                    TimeOnly.Parse(test.Element("Termin1").Element("Pocetak").Value),
+                    int.Parse(test.Element("Termin1").Element("TrajanjeMin").Value),
+                    test.Element("Termin2").Element("PredmetNaziv").Value,
+                    DateOnly.Parse(test.Element("Termin2").Element("Datum").Value),
+                    TimeOnly.Parse(test.Element("Termin2").Element("Pocetak").Value),
+                    int.Parse(test.Element("Termin2").Element("TrajanjeMin").Value),
+                    bool.Parse(test.Element("ExpectedResult").Value)
+                };
+            }
         }
 
         [TestMethod]
-        public void ProvjeriPreklapanje_ShouldReturnTrue_WhenOverlapExists()
+        [DynamicData(nameof(LoadProvjeriPreklapanjeTestData), DynamicDataSourceType.Method)]
+        public void ProvjeriPreklapanje_ShouldReturnTrue_WhenOverlapExists(string predmet1, DateOnly datum1, TimeOnly pocetak1, int trajanje1, string predmet2, DateOnly datum2, TimeOnly pocetak2, int trajanje2, bool expectedResult)
         {
             // Arrange
-            var termin1 = new TerminUcenja(
-                "Matematika",
-                today.AddDays(1),
-                new TimeOnly(10, 0),
-                90,
-                "Integrali",
-                "Manual",
-                new List<(int, string)>());
-
-            var termin2 = new TerminUcenja(
-                "Fizika",
-                today.AddDays(1),
-                new TimeOnly(10, 30),
-                60,
-                "Kinematika",
-                "Manual",
-                new List<(int, string)>());
+            var termin1 = new TerminUcenja(predmet1, datum1, pocetak1, trajanje1, "Tema1", "Manual", new List<(int, string)>());
+            var termin2 = new TerminUcenja(predmet2, datum2, pocetak2, trajanje2, "Tema2", "Manual", new List<(int, string)>());
 
             // Act
             var result = termin1.ProvjeriPreklapanje(termin2);
 
             // Assert
-            Assert.IsTrue(result);
+            Assert.AreEqual(expectedResult, result);
+        }
+
+        public static IEnumerable<object[]> LoadRaspodjeliVrijemeTestData()
+        {
+            string path = Path.Combine(AppContext.BaseDirectory, "TerminUcenjaTestData.xml");
+            var doc = XDocument.Load(path);
+
+            foreach (var test in doc.Root.Elements("RaspodjeliVrijemeTest"))
+            {
+                yield return new object[]
+                {
+                    test.Element("PredmetNaziv").Value,
+                    DateOnly.Parse(test.Element("Datum").Value),
+                    TimeOnly.Parse(test.Element("Pocetak").Value),
+                    int.Parse(test.Element("TrajanjeMin").Value),
+                    test.Element("Tema").Value,
+                    test.Element("MetodaRaspodjele").Value,
+                    test.Element("Blokovi").Elements("Blok").Select(b => (
+                        int.Parse(b.Element("Trajanje").Value),
+                        b.Element("Opis").Value
+                    )).ToList(),
+                    int.Parse(test.Element("UkupnoTrajanje").Value),
+                    test.Element("ExpectedResult").Elements("Blok").Select(b => (
+                        int.Parse(b.Element("Trajanje").Value),
+                        b.Element("Opis").Value
+                    )).ToList()
+                };
+            }
         }
 
         [TestMethod]
-        public void RaspodjeliVrijeme_ShouldDistributeTimeCorrectly()
+        [DynamicData(nameof(LoadRaspodjeliVrijemeTestData), DynamicDataSourceType.Method)]
+        public void RaspodjeliVrijeme_ShouldDistributeTimeCorrectly(string predmetNaziv, DateOnly datum, TimeOnly pocetak, int trajanjeMin, string tema, string metodaRaspodjele, List<(int, string)> blokovi, int ukupnoTrajanje, List<(int, string)> expectedResult)
         {
             // Arrange
-            var termin = new TerminUcenja(
-                "Matematika",
-                today.AddDays(1),
-                new TimeOnly(10, 0),
-                90,
-                "Integrali",
-                "Manual",
-                new List<(int, string)> { (30, "Blok 1"), (30, "Blok 2"), (30, "Blok 3") });
+            var termin = new TerminUcenja(predmetNaziv, datum, pocetak, trajanjeMin, tema, metodaRaspodjele, blokovi);
 
             // Act
-            var result = termin.RaspodjeliVrijeme(70);
+            var result = termin.RaspodjeliVrijeme(ukupnoTrajanje);
 
             // Assert
-            Assert.AreEqual(3, result.Count);
-            Assert.AreEqual((30, "Blok 1"), result[0]);
-            Assert.AreEqual((30, "Blok 2"), result[1]);
-            Assert.AreEqual((10, "Blok 3"), result[2]);
+            CollectionAssert.AreEqual(expectedResult, result);
         }
     }
 }

@@ -201,5 +201,39 @@ namespace Raspored
                 Console.WriteLine($"Greška: Ispit sa ID {ispitId} nije pronađen u predmetu '{this.naziv}'.");
             }
         }
+
+        //Implementacija PostotakKompletiranostiTerminaUcenjaiIspita TDD
+
+        public double IzracunajPostotakKompletiranosti(DateOnly today, List<ITerminUcenja> terminiUcenja, List<IIspit> ispiti)
+        {
+            if (terminiUcenja == null || ispiti == null)
+                throw new ArgumentNullException("Termini učenja i ispiti ne smiju biti null.");
+
+            int ukupnoTermina = terminiUcenja.Count;
+            int ukupnoIspita = ispiti.Count;
+
+            if (ukupnoTermina == 0 && ukupnoIspita == 0)
+                return 0; // No data to calculate completion percentage
+
+            int completedTermini = 0;
+            int completedIspiti = 0;
+
+            foreach (var termin in terminiUcenja)
+            {
+                if (today > termin.Datum)
+                    completedTermini++;
+            }
+
+            foreach (var ispit in ispiti)
+            {
+                if (today > ispit.Datum)
+                    completedIspiti++;
+            }
+
+            double totalItems = ukupnoTermina + ukupnoIspita;
+            double completedItems = completedTermini + completedIspiti;
+
+            return (completedItems / totalItems) * 100;
+        }
     }
 }
