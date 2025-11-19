@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<TestCases>
+  <TestCase>
+    <Predmet>Matematika</Predmet>
+    <Trajanje>60</Trajanje>
+    <Bodovi>50</Bodovi>
+    <Tehnika>Oralno</Tehnika>
+  </TestCase>
+  <TestCase>
+    <Predmet>Fizika</Predmet>
+    <Trajanje>90</Trajanje>
+    <Bodovi>100</Bodovi>
+    <Tehnika>Pismeno</Tehnika>
+  </TestCase>
+</TestCases>

@@ -204,27 +204,30 @@ namespace Raspored
 
         //Implementacija PostotakKompletiranostiTerminaUcenjaiIspita TDD
 
-        public double IzracunajPostotakKompletiranosti(DateOnly today, List<ITerminUcenja> terminiUcenja, List<IIspit> ispiti)
+        public double IzracunajPostotakKompletiranosti()
         {
-            if (terminiUcenja == null || ispiti == null)
-                throw new ArgumentNullException("Termini učenja i ispiti ne smiju biti null.");
-
-            int ukupnoTermina = terminiUcenja.Count;
-            int ukupnoIspita = ispiti.Count;
+            int ukupnoTermina = this.termini.Count;
+            int ukupnoIspita = this.ispiti.Count;
 
             if (ukupnoTermina == 0 && ukupnoIspita == 0)
-                return 0; // No data to calculate completion percentage
+            {
+                // Baci ArgumentExpection izuzetak
+                throw new ArgumentException("Nemate nijedan termin učenja niti ispit za ovaj predmet");
+            }
+
+
 
             int completedTermini = 0;
             int completedIspiti = 0;
+            var today = DateOnly.FromDateTime(DateTime.Now);
 
-            foreach (var termin in terminiUcenja)
+            foreach (var termin in this.termini)
             {
                 if (today > termin.Datum)
                     completedTermini++;
             }
 
-            foreach (var ispit in ispiti)
+            foreach (var ispit in this.ispiti)
             {
                 if (today > ispit.Datum)
                     completedIspiti++;

@@ -1,19 +1,23 @@
 ﻿using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Moq;
+using Raspored;
 using Raspored.Interfaces;
 using System;
+using System.Runtime.Intrinsics.Arm;
 
 namespace TestProject.PredmetTests
 {
     [TestClass]
     public class PostotakKompletiranostiTerminaUcenjaiIspita
     {
-        private DateOnly today;
+        private Predmet predmet;
+        private DateOnly today = DateOnly.FromDateTime(DateTime.Now);
+        private static double epsilon = 0.0001;
 
         [TestInitialize]
         public void Setup()
         {
-            today = DateOnly.FromDateTime(DateTime.Now);
+            predmet = new Predmet("Matematika", 5, "Mat101", 40, 30);
         }
 
         private ITerminUcenja CreateMockTermin(DateOnly date, int minutes)
@@ -21,6 +25,7 @@ namespace TestProject.PredmetTests
             var mock = new Mock<ITerminUcenja>();
             mock.Setup(t => t.Datum).Returns(date);
             mock.Setup(t => t.TrajanjeMin).Returns(minutes);
+            mock.Setup(t => t.PredmetNaziv).Returns("Matematika");
             return mock.Object;
         }
 
@@ -29,128 +34,88 @@ namespace TestProject.PredmetTests
             var mock = new Mock<IIspit>();
             mock.Setup(i => i.Datum).Returns(date);
             mock.Setup(i => i.TrajanjeMin).Returns(minutes);
+            mock.Setup(t => t.PredmetNaziv).Returns("Matematika");
             return mock.Object;
         }
 
         // ───────────────────────────────────────────────
         [TestMethod]
-        public void NoTerminOrIspit_ReturnsZeroPercent()
+        public void IzracunajPostotakKompletiranosti_SviTerminiIspitiUBuducnosti_Vraca0()
         {
             // Arrange
-            var termin = CreateMockTermin(today.AddDays(1), 90);
+            var termin1 = CreateMockTermin(today.AddDays(1), 90);
+            var termin2 = CreateMockTermin(today.AddDays(3), 90);
             var ispit = CreateMockIspit(today.AddDays(1), 120);
 
-            // Act
-            double terminCompletion = CalculateCompletionPercentage(termin);
-            double ispitCompletion = CalculateCompletionPercentage(ispit);
+            predmet.DodajTermin(termin1);
+            predmet.DodajTermin(termin2);
+            predmet.DodajIspit(ispit);
+
+            double postotak = predmet.IzracunajPostotakKompletiranosti();
 
             // Assert
-            Assert.AreEqual(0, terminCompletion);
-            Assert.AreEqual(0, ispitCompletion);
+            Assert.AreEqual(0.0, postotak, epsilon);
         }
 
         // ───────────────────────────────────────────────
         [TestMethod]
-        public void TerminBeforeToday_ReturnsHundredPercent()
+        public void IzracunajPostotakKompletiranosti_TerminPrijeDanas_Vraca100()
         {
             // Arrange
             var termin = CreateMockTermin(today.AddDays(-1), 90);
 
+            predmet.DodajTermin(termin);
+
             // Act
-            double completion = CalculateCompletionPercentage(termin);
+            double postotak = predmet.IzracunajPostotakKompletiranosti();
 
             // Assert
-            Assert.AreEqual(100, completion);
+            Assert.AreEqual(100.0, postotak, epsilon);
         }
 
         // ───────────────────────────────────────────────
         [TestMethod]
-        public void IspitBeforeToday_ReturnsHundredPercent()
+        public void IzracunajPostotakKompletiranosti_IspitPrijeDanas_Vraca100()
         {
             // Arrange
             var ispit = CreateMockIspit(today.AddDays(-1), 120);
 
+            predmet.DodajIspit(ispit);
+
             // Act
-            double completion = CalculateCompletionPercentage(ispit);
+            double postotak = predmet.IzracunajPostotakKompletiranosti();
 
             // Assert
-            Assert.AreEqual(100, completion);
+            Assert.AreEqual(100, postotak, epsilon);
         }
 
         // ───────────────────────────────────────────────
         [TestMethod]
-        public void TerminToday_ReturnsPartialCompletion()
+        public void IzracunajPostotakKompletiranosti_PolovinaTerminaIspitaUProslosti_Vraca50()
         {
             // Arrange
-            var termin = CreateMockTermin(today, 90);
+            var termin1 = CreateMockTermin(today.AddDays(1), 90);
+            var termin2 = CreateMockTermin(today.AddDays(-3), 90);
+            var ispit1 = CreateMockIspit(today.AddDays(5), 120);
+            var ispit2 = CreateMockIspit(today.AddDays(-2), 120);
 
-            // Act
-            double completion = CalculateCompletionPercentage(termin);
+            predmet.DodajTermin(termin1);
+            predmet.DodajTermin(termin2);
+            predmet.DodajIspit(ispit1);
+            predmet.DodajIspit(ispit2);
+
+            double postotak = predmet.IzracunajPostotakKompletiranosti();
 
             // Assert
-            Assert.IsTrue(completion > 0 && completion < 100);
+            Assert.AreEqual(50.0, postotak, epsilon);
         }
 
         // ───────────────────────────────────────────────
         [TestMethod]
-        public void IspitToday_ReturnsPartialCompletion()
+        [ExpectedException(typeof(ArgumentException))]
+        public void IzracunajPostotakKompletiranosti_TerminiIIspitiPrazni_BacaIzuzetak()
         {
-            // Arrange
-            var ispit = CreateMockIspit(today, 120);
-
-            // Act
-            double completion = CalculateCompletionPercentage(ispit);
-
-            // Assert
-            Assert.IsTrue(completion > 0 && completion < 100);
-        }
-
-        // ───────────────────────────────────────────────
-        [TestMethod]
-        public void TerminInFuture_ReturnsZeroPercent()
-        {
-            // Arrange
-            var termin = CreateMockTermin(today.AddDays(1), 90);
-
-            // Act
-            double completion = CalculateCompletionPercentage(termin);
-
-            // Assert
-            Assert.AreEqual(0, completion);
-        }
-
-        // ───────────────────────────────────────────────
-        [TestMethod]
-        public void IspitInFuture_ReturnsZeroPercent()
-        {
-            // Arrange
-            var ispit = CreateMockIspit(today.AddDays(1), 120);
-
-            // Act
-            double completion = CalculateCompletionPercentage(ispit);
-
-            // Assert
-            Assert.AreEqual(0, completion);
-        }
-
-        // ───────────────────────────────────────────────
-        private double CalculateCompletionPercentage(object item)
-        {
-            if (item is ITerminUcenja termin)
-            {
-                if (today < termin.Datum) return 0;
-                if (today > termin.Datum) return 100;
-                return 50; // Example logic for partial completion
-            }
-
-            if (item is IIspit ispit)
-            {
-                if (today < ispit.Datum) return 0;
-                if (today > ispit.Datum) return 100;
-                return 50; // Example logic for partial completion
-            }
-
-            throw new ArgumentException("Invalid item type");
+            predmet.IzracunajPostotakKompletiranosti();
         }
     }
 }

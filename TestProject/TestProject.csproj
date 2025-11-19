@@ -13,6 +13,7 @@
     <None Remove="PredmetTests\SortTestData.xml" />
     <None Remove="RasporedTests\OverlapTermini.xml" />
     <None Remove="RasporedTests\PredmetData.csv" />
+    <None Remove="TerminUcenjaTest\TerminUcenjaTestData.xml" />
   </ItemGroup>
 
   <ItemGroup>
@@ -29,6 +30,9 @@
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="RasporedTests\PredmetData.csv">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="TerminUcenjaTest\TerminUcenjaTestData.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

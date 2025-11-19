@@ -23,7 +23,7 @@ namespace Raspored.TerminUcenjaTest
 
         public static IEnumerable<object[]> LoadTestDataFromXml()
         {
-            string path = Path.Combine(AppContext.BaseDirectory, "TerminUcenjaTestData.xml");
+            string path = Path.Combine(AppContext.BaseDirectory, "TerminUcenjaTest", "TerminUcenjaTestData.xml");
             var doc = XDocument.Load(path);
 
             foreach (var termin in doc.Root.Elements("Termin"))
@@ -75,7 +75,7 @@ namespace Raspored.TerminUcenjaTest
 
         public static IEnumerable<object[]> LoadPrikaziTestData()
         {
-            string path = Path.Combine(AppContext.BaseDirectory, "TerminUcenjaTestData.xml");
+            string path = Path.Combine(AppContext.BaseDirectory, "TerminUcenjaTest", "TerminUcenjaTestData.xml");
             var doc = XDocument.Load(path);
 
             foreach (var test in doc.Root.Elements("PrikaziTest"))
@@ -109,7 +109,7 @@ namespace Raspored.TerminUcenjaTest
 
         public static IEnumerable<object[]> LoadProvjeriPreklapanjeTestData()
         {
-            string path = Path.Combine(AppContext.BaseDirectory, "TerminUcenjaTestData.xml");
+            string path = Path.Combine(AppContext.BaseDirectory, "TerminUcenjaTest", "TerminUcenjaTestData.xml");
             var doc = XDocument.Load(path);
 
             foreach (var test in doc.Root.Elements("ProvjeriPreklapanjeTest"))
@@ -146,7 +146,7 @@ namespace Raspored.TerminUcenjaTest
 
         public static IEnumerable<object[]> LoadRaspodjeliVrijemeTestData()
         {
-            string path = Path.Combine(AppContext.BaseDirectory, "TerminUcenjaTestData.xml");
+            string path = Path.Combine(AppContext.BaseDirectory, "TerminUcenjaTest", "TerminUcenjaTestData.xml");
             var doc = XDocument.Load(path);
 
             foreach (var test in doc.Root.Elements("RaspodjeliVrijemeTest"))

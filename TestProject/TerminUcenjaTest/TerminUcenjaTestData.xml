@@ -1,0 +1,67 @@
+﻿<TestData>
+	<PrikaziTest>
+		<PredmetNaziv>Matematika</PredmetNaziv>
+		<Datum>2025-11-20</Datum>
+		<Pocetak>10:00</Pocetak>
+		<TrajanjeMin>90</TrajanjeMin>
+		<Tema>Integrali</Tema>
+		<MetodaRaspodjele>Manual</MetodaRaspodjele>
+		<ExpectedResult>Matematika, 10:00, 90 min</ExpectedResult>
+	</PrikaziTest>
+	<ProvjeriPreklapanjeTest>
+		<Termin1>
+			<PredmetNaziv>Matematika</PredmetNaziv>
+			<Datum>2025-11-20</Datum>
+			<Pocetak>10:00</Pocetak>
+			<TrajanjeMin>90</TrajanjeMin>
+			<Tema>Integrali</Tema>
+			<MetodaRaspodjele>Manual</MetodaRaspodjele>
+		</Termin1>
+		<Termin2>
+			<PredmetNaziv>Fizika</PredmetNaziv>
+			<Datum>2025-11-20</Datum>
+			<Pocetak>10:30</Pocetak>
+			<TrajanjeMin>60</TrajanjeMin>
+			<Tema>Kinematika</Tema>
+			<MetodaRaspodjele>Manual</MetodaRaspodjele>
+		</Termin2>
+		<ExpectedResult>True</ExpectedResult>
+	</ProvjeriPreklapanjeTest>
+	<RaspodjeliVrijemeTest>
+		<PredmetNaziv>Matematika</PredmetNaziv>
+		<Datum>2025-11-20</Datum>
+		<Pocetak>10:00</Pocetak>
+		<TrajanjeMin>90</TrajanjeMin>
+		<Tema>Integrali</Tema>
+		<MetodaRaspodjele>Manual</MetodaRaspodjele>
+		<Blokovi>
+			<Blok>
+				<Trajanje>30</Trajanje>
+				<Opis>Blok 1</Opis>
+			</Blok>
+			<Blok>
+				<Trajanje>30</Trajanje>
+				<Opis>Blok 2</Opis>
+			</Blok>
+			<Blok>
+				<Trajanje>30</Trajanje>
+				<Opis>Blok 3</Opis>
+			</Blok>
+		</Blokovi>
+		<UkupnoTrajanje>70</UkupnoTrajanje>
+		<ExpectedResult>
+			<Blok>
+				<Trajanje>30</Trajanje>
+				<Opis>Blok 1</Opis>
+			</Blok>
+			<Blok>
+				<Trajanje>30</Trajanje>
+				<Opis>Blok 2</Opis>
+			</Blok>
+			<Blok>
+				<Trajanje>10</Trajanje>
+				<Opis>Blok 3</Opis>
+			</Blok>
+		</ExpectedResult>
+	</RaspodjeliVrijemeTest>
+</TestData>
