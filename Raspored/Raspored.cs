@@ -232,10 +232,34 @@ namespace Raspored
             return sb.ToString();
         }
 
-        // TDD implementirana funkcija - testovi u TestProject/RasporedTests
+        // TDD implementirana funkcija - testovi u TestProject/RasporedTests/UkupneMinuteUSedmiciTest.cs
         public int IzracunajUkupneMinuteUSedmici(int godina, int sedmica)
         {
-            return 0;
+            // Provjeri da li su godina i sedmica validni
+            if (sedmica < 1 || sedmica > 53)
+                throw new ArgumentOutOfRangeException("Sedmica mora biti izmedju 1 i 53.");
+            if (godina < 1)
+                throw new ArgumentOutOfRangeException("Godina mora biti pozitivan broj.");
+
+            int ukupnoMinuta = 0;
+            foreach (var termin in termini)
+            {
+                DateOnly datum = termin.Datum;
+                // Dobij sedmicu i godinu termina
+                int terminGodina = datum.Year;
+                int terminSedmica = System.Globalization.CultureInfo.InvariantCulture.Calendar.GetWeekOfYear(
+                                       datum.ToDateTime(new TimeOnly(0, 0)),
+                                                          System.Globalization.CalendarWeekRule.FirstDay,
+                                                                             DayOfWeek.Monday);
+
+                // Ako se godina i sedmica poklapaju, dodaj trajanje termina
+                if (terminGodina == godina && terminSedmica == sedmica)
+                {
+                    ukupnoMinuta += termin.TrajanjeMin;
+                }
+            }
+
+            return ukupnoMinuta;
         }
 
 
