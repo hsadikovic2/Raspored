@@ -12,7 +12,7 @@ namespace IspitTests
     [TestClass]
     public class IspitTest
     {
-                                                                                                                                                                    private DateOnly date = DateOnly.FromDateTime(DateTime.Now).AddDays(1);
+        private DateOnly date = DateOnly.FromDateTime(DateTime.Now).AddDays(1);
 
         // ------------------------
         // XML DATA LOADER
@@ -41,7 +41,7 @@ namespace IspitTests
         // ------------------------
         [DataTestMethod]
         [DynamicData(nameof(LoadXmlIspitData), DynamicDataSourceType.Method)]
-        public void ProvjeriPreklapanje_DataDriven_FromXml(
+        public void ProvjeriPreklapanje_DvaIspitaIstiDan_VracaStatusPreklapanja(
             TimeOnly start1, int duration1,
             TimeOnly start2, int duration2,
             string expected, string description)
@@ -76,7 +76,7 @@ namespace IspitTests
         // UNIT: ProvjeriPreklapanje null-case (real implementation)
         // ------------------------
         [TestMethod]
-        public void ProvjeriPreklapanje_Null_ReturnsTrue()
+        public void ProvjeriPreklapanje_NullUlaz_VracaTrue()
         {
             var ispAssembly = typeof(IIspit).Assembly;
             var ispType = ispAssembly.GetType("Raspored.Ispit", throwOnError: true);
@@ -94,9 +94,9 @@ namespace IspitTests
         // UNIT: IzracunajTezinuIPreporuku (real implementation)
         // ------------------------
         [DataTestMethod]
-        [DataRow(6, 20, 5, 2)]   // sample input
-        [DataRow(3, 10, 2, 0)]   // smaller weights
-        public void IzracunajTezinuIPreporuku_ComputesExpected(int ects, int brojPred, int brojTutor, int brojLab)
+        [DataRow(6, 20, 5, 2)]  // sample input
+        [DataRow(3, 10, 2, 0)]  // smaller weights
+        public void IzracunajTezinuIPreporuku_RazlicitiUlazi_VracaOcekivanuVrijednost(int ects, int brojPred, int brojTutor, int brojLab)
         {
             var ispAssembly = typeof(IIspit).Assembly;
             var ispType = ispAssembly.GetType("Raspored.Ispit", throwOnError: true);
@@ -124,7 +124,7 @@ namespace IspitTests
         // MOCK-BASED: Example Raspored add behaviour (TDD style, mock repo + mock IIspit)
         // ------------------------
         [TestMethod]
-        public void Raspored_DodajIspit_WhenValid_AddsToList()
+        public void Raspored_DodajIspit_ValidanIspit_DodajeIspitNaListu()
         {
             // Arrange - kreiramo pravi Raspored objekat
             var raspAssembly = typeof(IIspit).Assembly;

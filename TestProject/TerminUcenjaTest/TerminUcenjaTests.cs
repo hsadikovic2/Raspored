@@ -50,7 +50,7 @@ namespace Raspored.TerminUcenjaTest
 
         [TestMethod]
         [DynamicData(nameof(LoadTestDataFromXml), DynamicDataSourceType.Method)]
-        public void Constructor_ValidationTests(string predmetNaziv, DateOnly datum, TimeOnly pocetak, int trajanjeMin, string tema, string metodaRaspodjele, List<(int, string)> blokovi, string expectedResult)
+        public void Konstruktor_RazlicitiValidacioniUlazi_ProvjeraUspjehaIliBacanjaIzuzetka(string predmetNaziv, DateOnly datum, TimeOnly pocetak, int trajanjeMin, string tema, string metodaRaspodjele, List<(int, string)> blokovi, string expectedResult)
         {
             if (expectedResult == "Success")
             {
@@ -98,7 +98,7 @@ namespace Raspored.TerminUcenjaTest
 
         [TestMethod]
         [DynamicData(nameof(LoadPrikaziTestData), DynamicDataSourceType.Method)]
-        public void Prikazi_ShouldReturnFormattedString(string predmetNaziv, DateOnly datum, TimeOnly pocetak, int trajanjeMin, string tema, string metodaRaspodjele, string expectedResult)
+        public void Prikazi_ValidniPodaci_VracaFormatiraniString(string predmetNaziv, DateOnly datum, TimeOnly pocetak, int trajanjeMin, string tema, string metodaRaspodjele, string expectedResult)
         {
             // Arrange
             var termin = new TerminUcenja(predmetNaziv, datum, pocetak, trajanjeMin, tema, metodaRaspodjele, new List<(int, string)>());
@@ -112,7 +112,6 @@ namespace Raspored.TerminUcenjaTest
 
 
 
-       
         public static IEnumerable<object[]> LoadProvjeriPreklapanjeTestData()
         {
             string path = Path.Combine(AppContext.BaseDirectory, "TerminUcenjaTest", "TerminUcenjaTestData.xml");
@@ -137,7 +136,7 @@ namespace Raspored.TerminUcenjaTest
 
         [TestMethod]
         [DynamicData(nameof(LoadProvjeriPreklapanjeTestData), DynamicDataSourceType.Method)]
-        public void ProvjeriPreklapanje_ShouldReturnTrue_WhenOverlapExists(string predmet1, DateOnly datum1, TimeOnly pocetak1, int trajanje1, string predmet2, DateOnly datum2, TimeOnly pocetak2, int trajanje2, bool expectedResult)
+        public void ProvjeriPreklapanje_DvaTermina_VracaStatusPreklapanja(string predmet1, DateOnly datum1, TimeOnly pocetak1, int trajanje1, string predmet2, DateOnly datum2, TimeOnly pocetak2, int trajanje2, bool expectedResult)
         {
             // Arrange
             var termin1 = new TerminUcenja(predmet1, datum1, pocetak1, trajanje1, "Tema1", "Manual", new List<(int, string)>());
@@ -180,7 +179,7 @@ namespace Raspored.TerminUcenjaTest
 
         [TestMethod]
         [DynamicData(nameof(LoadRaspodjeliVrijemeTestData), DynamicDataSourceType.Method)]
-        public void RaspodjeliVrijeme_ShouldDistributeTimeCorrectly(string predmetNaziv, DateOnly datum, TimeOnly pocetak, int trajanjeMin, string tema, string metodaRaspodjele, List<(int, string)> blokovi, int ukupnoTrajanje, List<(int, string)> expectedResult)
+        public void RaspodjeliVrijeme_TrajanjeBlokovi_VracaRaspodjeljeneBlokove(string predmetNaziv, DateOnly datum, TimeOnly pocetak, int trajanjeMin, string tema, string metodaRaspodjele, List<(int, string)> blokovi, int ukupnoTrajanje, List<(int, string)> expectedResult)
         {
             // Arrange
             var termin = new TerminUcenja(predmetNaziv, datum, pocetak, trajanjeMin, tema, metodaRaspodjele, blokovi);
