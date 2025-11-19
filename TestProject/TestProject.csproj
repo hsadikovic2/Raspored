@@ -9,8 +9,19 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="IspitTests\IspitData.xml" />
+    <None Remove="PredmetTests\SortTestData.xml" />
     <None Remove="RasporedTests\OverlapTermini.xml" />
     <None Remove="RasporedTests\PredmetData.csv" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="IspitTests\IspitData.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="PredmetTests\SortTestData.xml">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>
