@@ -6,6 +6,7 @@ using System.Reflection;
 using System.IO;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace IspitTests
 {
@@ -15,38 +16,63 @@ namespace IspitTests
         private DateOnly date = DateOnly.FromDateTime(DateTime.Now).AddDays(1);
 
         // ------------------------
-        // XML DATA LOADER
+        // XML DATA LOADERS
         // ------------------------
-        public static IEnumerable<object[]> LoadXmlIspitData()
+        public static IEnumerable<object[]> LoadXmlIspitDataOverlapping()
         {
             string path = Path.Combine(AppContext.BaseDirectory, "IspitTests", "IspitData.xml");
             var doc = XDocument.Load(path);
 
             foreach (var set in doc.Root.Elements("Set"))
             {
-                yield return new object[]
+                string expected = set.Element("Expected").Value;
+                if (expected == "Throws")
                 {
-                    TimeOnly.Parse(set.Element("Start1").Value),
-                    int.Parse(set.Element("Duration1").Value),
-                    TimeOnly.Parse(set.Element("Start2").Value),
-                    int.Parse(set.Element("Duration2").Value),
-                    set.Element("Expected").Value,
-                    set.Element("Description").Value,
-                };
+                    yield return new object[]
+                    {
+                        TimeOnly.Parse(set.Element("Start1").Value),
+                        int.Parse(set.Element("Duration1").Value),
+                        TimeOnly.Parse(set.Element("Start2").Value),
+                        int.Parse(set.Element("Duration2").Value),
+                        set.Element("Description").Value,
+                    };
+                }
+            }
+        }
+
+        public static IEnumerable<object[]> LoadXmlIspitDataNonOverlapping()
+        {
+            string path = Path.Combine(AppContext.BaseDirectory, "IspitTests", "IspitData.xml");
+            var doc = XDocument.Load(path);
+
+            foreach (var set in doc.Root.Elements("Set"))
+            {
+                string expected = set.Element("Expected").Value;
+                if (expected != "Throws")
+                {
+                    yield return new object[]
+                    {
+                        TimeOnly.Parse(set.Element("Start1").Value),
+                        int.Parse(set.Element("Duration1").Value),
+                        TimeOnly.Parse(set.Element("Start2").Value),
+                        int.Parse(set.Element("Duration2").Value),
+                        set.Element("Description").Value,
+                    };
+                }
             }
         }
 
         // ------------------------
-        // DATA-DRIVEN: ProvjeriPreklapanje (uses real Ispit implementation via reflection)
+        // DATA-DRIVEN: ProvjeriPreklapanje - Ispiti koji se preklapaju
         // ------------------------
         [DataTestMethod]
-        [DynamicData(nameof(LoadXmlIspitData), DynamicDataSourceType.Method)]
-        public void ProvjeriPreklapanje_DvaIspitaIstiDan_VracaStatusPreklapanja(
+        [DynamicData(nameof(LoadXmlIspitDataOverlapping), DynamicDataSourceType.Method)]
+        public void ProvjeriPreklapanje_DvaIspitaIstiDanSePreklapaju_VracaTrue(
             TimeOnly start1, int duration1,
             TimeOnly start2, int duration2,
-            string expected, string description)
+            string description)
         {
-            // Create real internal Raspored.Ispit instances via reflection and use IIspit interface
+            // Arrange
             var ispAssembly = typeof(IIspit).Assembly;
             var ispType = ispAssembly.GetType("Raspored.Ispit", throwOnError: true);
 
@@ -58,18 +84,40 @@ namespace IspitTests
             var i1 = (IIspit)o1;
             var i2 = (IIspit)o2;
 
+            // Act
             bool overlap = i1.ProvjeriPreklapanje(i2);
 
-            if (expected == "Throws")
-            {
-                // In Raspored.DodajIspit tests this case triggers an exception;
-                // here we assert that exams actually overlap (ProvjeriPreklapanje == true).
-                Assert.IsTrue(overlap, description);
-            }
-            else
-            {
-                Assert.IsFalse(overlap, description);
-            }
+            // Assert
+            Assert.IsTrue(overlap, description);
+        }
+
+        // ------------------------
+        // DATA-DRIVEN: ProvjeriPreklapanje - Ispiti koji se NE preklapaju
+        // ------------------------
+        [DataTestMethod]
+        [DynamicData(nameof(LoadXmlIspitDataNonOverlapping), DynamicDataSourceType.Method)]
+        public void ProvjeriPreklapanje_DvaIspitaIstiDanNeSePreklapaju_VracaFalse(
+            TimeOnly start1, int duration1,
+            TimeOnly start2, int duration2,
+            string description)
+        {
+            // Arrange
+            var ispAssembly = typeof(IIspit).Assembly;
+            var ispType = ispAssembly.GetType("Raspored.Ispit", throwOnError: true);
+
+            object o1 = Activator.CreateInstance(ispType,
+                new object[] { "PredmetA", date, start1, duration1, 5, "pismeno" });
+            object o2 = Activator.CreateInstance(ispType,
+                new object[] { "PredmetB", date, start2, duration2, 5, "pismeno" });
+
+            var i1 = (IIspit)o1;
+            var i2 = (IIspit)o2;
+
+            // Act
+            bool overlap = i1.ProvjeriPreklapanje(i2);
+
+            // Assert
+            Assert.IsFalse(overlap, description);
         }
 
         // ------------------------
@@ -78,6 +126,7 @@ namespace IspitTests
         [TestMethod]
         public void ProvjeriPreklapanje_NullUlaz_VracaTrue()
         {
+            // Arrange
             var ispAssembly = typeof(IIspit).Assembly;
             var ispType = ispAssembly.GetType("Raspored.Ispit", throwOnError: true);
 
@@ -86,7 +135,7 @@ namespace IspitTests
 
             var i1 = (IIspit)o1;
 
-            // Implementation returns true when other == null
+            // Act & Assert
             Assert.IsTrue(i1.ProvjeriPreklapanje(null));
         }
 
@@ -98,6 +147,7 @@ namespace IspitTests
         [DataRow(3, 10, 2, 0)]  // smaller weights
         public void IzracunajTezinuIPreporuku_RazlicitiUlazi_VracaOcekivanuVrijednost(int ects, int brojPred, int brojTutor, int brojLab)
         {
+            // Arrange
             var ispAssembly = typeof(IIspit).Assembly;
             var ispType = ispAssembly.GetType("Raspored.Ispit", throwOnError: true);
 
@@ -105,8 +155,6 @@ namespace IspitTests
                 new object[] { "PredmetA", date, TimeOnly.Parse("09:00"), 60, 5, "pismeno" });
 
             var i = (IIspit)o;
-
-            var (tezina, preporuka) = i.IzracunajTezinuIPreporuku(ects, brojPred, brojTutor, brojLab);
 
             // Calculate expected values using the same formula found in Ispit.cs
             float expectedTezina = ects * 1.5f +
@@ -116,6 +164,10 @@ namespace IspitTests
 
             int expectedPreporuka = (int)Math.Ceiling(expectedTezina * 2.2f);
 
+            // Act
+            var (tezina, preporuka) = i.IzracunajTezinuIPreporuku(ects, brojPred, brojTutor, brojLab);
+
+            // Assert
             Assert.AreEqual(expectedTezina, tezina, 0.0001f);
             Assert.AreEqual(expectedPreporuka, preporuka);
         }
