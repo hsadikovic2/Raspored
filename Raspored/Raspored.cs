@@ -85,42 +85,6 @@ namespace Raspored
             StringBuilder sb = new StringBuilder();
             DateOnly today = DateOnly.FromDateTime(DateTime.Now);
 
-            // pomoćna metoda za filtriranje datuma
-            List<ITerminUcenja> FilterByDate(Func<ITerminUcenja, bool> predicate)
-            {
-                List<ITerminUcenja> result = new List<ITerminUcenja>();
-                foreach (var t in termini)
-                    if (predicate(t))
-                        result.Add(t);
-                return result;
-            }
-
-            // Ručno implementiran merge-sort algoritam
-            List<ITerminUcenja> MergeSort(List<ITerminUcenja> list, Comparison<ITerminUcenja> cmp)
-            {
-                if (list.Count <= 1) return list;
-                int mid = list.Count / 2;
-                var left = MergeSort(list.GetRange(0, mid), cmp);
-                var right = MergeSort(list.GetRange(mid, list.Count - mid), cmp);
-                return Merge(left, right, cmp);
-            }
-
-            List<ITerminUcenja> Merge(List<ITerminUcenja> left, List<ITerminUcenja> right, Comparison<ITerminUcenja> cmp)
-            {
-                List<ITerminUcenja> result = new List<ITerminUcenja>();
-                int i = 0, j = 0;
-                while (i < left.Count && j < right.Count)
-                {
-                    if (cmp(left[i], right[j]) <= 0)
-                        result.Add(left[i++]);
-                    else
-                        result.Add(right[j++]);
-                }
-                while (i < left.Count) result.Add(left[i++]);
-                while (j < right.Count) result.Add(right[j++]);
-                return result;
-            }
-
             // --- DAY MODE ---
             if (mode == 'd')
             {
@@ -157,8 +121,6 @@ namespace Raspored
                 int diff = (7 + (danas.DayOfWeek - DayOfWeek.Monday)) % 7;
                 DateOnly startOfWeek = danas.AddDays(-diff);
                 DateOnly endOfWeek = startOfWeek.AddDays(6);
-                Console.WriteLine($"Start of week: {startOfWeek:dd.MM}");
-                Console.WriteLine($"End of week:   {endOfWeek:dd.MM}");
 
                 var sedmicni = FilterByDate(t => t.Datum >= startOfWeek && t.Datum <= endOfWeek);
                 sedmicni = MergeSort(sedmicni, (a, b) =>
@@ -280,6 +242,40 @@ namespace Raspored
         {
             return str.Length > length ? str.Substring(0, length - 3) + "…" : str;
         }
+        // pomoćna metoda za filtriranje datuma
+        private List<ITerminUcenja> FilterByDate(Func<ITerminUcenja, bool> predicate)
+        {
+            List<ITerminUcenja> result = new List<ITerminUcenja>();
+            foreach (var t in termini)
+                if (predicate(t))
+                    result.Add(t);
+            return result;
+        }
+        // Ručno implementiran merge-sort algoritam
+        private List<ITerminUcenja> MergeSort(List<ITerminUcenja> list, Comparison<ITerminUcenja> cmp)
+        {
+            if (list.Count <= 1) return list;
+            int mid = list.Count / 2;
+            var left = MergeSort(list.GetRange(0, mid), cmp);
+            var right = MergeSort(list.GetRange(mid, list.Count - mid), cmp);
+            return Merge(left, right, cmp);
+        }
+        private List<ITerminUcenja> Merge(List<ITerminUcenja> left, List<ITerminUcenja> right, Comparison<ITerminUcenja> cmp)
+        {
+            List<ITerminUcenja> result = new List<ITerminUcenja>();
+            int i = 0, j = 0;
+            while (i < left.Count && j < right.Count)
+            {
+                if (cmp(left[i], right[j]) <= 0)
+                    result.Add(left[i++]);
+                else
+                    result.Add(right[j++]);
+            }
+            while (i < left.Count) result.Add(left[i++]);
+            while (j < right.Count) result.Add(right[j++]);
+            return result;
+        }
+
     }
 
     // pomocna klasa
