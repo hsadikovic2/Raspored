@@ -15,9 +15,9 @@ namespace RasporedTests
         private DateOnly danas, today;
         public TestContext TestContext { get; set; }
 
-        public static IEnumerable<object[]> LoadXmlOverlapData()
+        public static IEnumerable<object[]> LoadXmlOverlapData(string filename)
         {
-            string path = Path.Combine(AppContext.BaseDirectory, "RasporedTests", "OverlapTermini.xml");
+            string path = Path.Combine(AppContext.BaseDirectory, "RasporedTests", filename);
             var doc = XDocument.Load(path);
 
             foreach (var node in doc.Root.Elements("OverlapSet"))
@@ -33,10 +33,11 @@ namespace RasporedTests
                 };
             }
         }
-
-        public static IEnumerable<object[]> GetPredmetData()
+        public static IEnumerable<object[]> LoadOverlapTerminiSuccess() { return LoadXmlOverlapData("OverlapTerminiSuccess.xml"); }
+        public static IEnumerable<object[]> LoadOverlapTerminiThrows() { return LoadXmlOverlapData("OverlapTerminiThrows.xml"); }
+        public static IEnumerable<object[]> GetPredmetData(string filename)
         {
-            string csvPath = Path.Combine(AppContext.BaseDirectory, "RasporedTests", "PredmetData.csv");
+            string csvPath = Path.Combine(AppContext.BaseDirectory, "RasporedTests", filename);
             if (!File.Exists(csvPath))
             {
                 throw new FileNotFoundException($"CSV file not found at: {csvPath}. Please ensure its 'Copy to Output Directory' property is set to 'Copy always'.");
@@ -63,7 +64,8 @@ namespace RasporedTests
                 };
             }
         }
-
+        public static IEnumerable<object[]> GetPredmetDataSuccess() { return GetPredmetData("PredmetDataSuccess.csv"); }
+        public static IEnumerable<object[]> GetPredmetDataThrows() { return GetPredmetData("PredmetDataThrows.csv"); }
         [TestInitialize]
         public void Setup()
         {
@@ -72,51 +74,28 @@ namespace RasporedTests
             today = danas;
         }
 
-        // -----------------------
-        //  DodajPredmet tests
-        // -----------------------
-
-        /*
         [TestMethod]
-        public void DodajPredmet_Valid_AddsToList()
-        {
-            var p = new Predmet("Matematika", 7, "IM2", 40, 20);
-            raspored.DodajPredmet(p);
-
-            Assert.AreEqual(1, raspored.Predmeti.Count);
-            Assert.AreSame(p, raspored.Predmeti[0]);
-        }
-        */
-
-        [TestMethod]
-        [DynamicData(nameof(GetPredmetData), DynamicDataSourceType.Method)]
+        [DynamicData(nameof(GetPredmetDataSuccess), DynamicDataSourceType.Method)]
         public void DodajPredmet_Valid_AddsToList_CSV(string name, int ects, string code, int duration, int year, string expectedResult)
         {
             var p = new Predmet(name, ects, code, duration, year);
+            raspored.DodajPredmet(p);
+            Assert.AreEqual(1, raspored.Predmeti.Count, $"Expected 1 subject, but found {raspored.Predmeti.Count}");
+            Assert.AreSame(p, raspored.Predmeti[0], "The added subject was not the same instance.");
+        }
 
-            if (expectedResult == "Success")
+        [TestMethod]
+        [DynamicData(nameof(GetPredmetDataThrows), DynamicDataSourceType.Method)]
+        public void DodajPredmet_Duplicate_Throws_CSV(string name, int ects, string code, int duration, int year, string expectedResult)
+        {
+            var p = new Predmet(name, ects, code, duration, year);
+            // To test duplicates, we must add it once successfully first.
+            raspored.DodajPredmet(p); // First successful add
+            Assert.ThrowsException<Exception>(() =>
             {
-                // ASSERT for successful addition
-                raspored.DodajPredmet(p);
-                Assert.AreEqual(1, raspored.Predmeti.Count, $"Expected 1 subject, but found {raspored.Predmeti.Count}");
-                Assert.AreSame(p, raspored.Predmeti[0], "The added subject was not the same instance.");
-            }
-            else if (expectedResult == "Throw_Invalid")
-            {
-                // ASSERT for construction exception (e.g., negative duration, invalid ECTS)
-                // Note: If the exception happens in the Predmet constructor, this assertion must be wrapped around the constructor call.
-                // Assuming the constructor handles basic validation:
-                Assert.Fail($"Test setup error: Invalid Predmet data ({name}) should have been caught in constructor or loader.");
-            }
-            else if (expectedResult == "Throw_Duplicate")
-            {
-                // To test duplicates, we must add it once successfully first.
-                raspored.DodajPredmet(p); // First successful add
-                Assert.ThrowsException<Exception>(() =>
-                {
-                    raspored.DodajPredmet(p); // Second add should throw
-                }, $"Expected Duplicate Exception for subject: {name}");
-            }
+                raspored.DodajPredmet(p); // Second add should throw
+            }, $"Expected Duplicate Exception for subject: {name}");
+
         }
 
         [TestMethod]
@@ -128,18 +107,6 @@ namespace RasporedTests
             });
         }
 
-
-        [TestMethod]
-        public void DodajPredmet_Duplicate_Throws()
-        {
-            var mockPredmet = new Mock<IPredmet>();
-            raspored.DodajPredmet(mockPredmet.Object);
-
-            Assert.ThrowsException<Exception>(() =>
-            {
-                raspored.DodajPredmet(mockPredmet.Object);
-            });
-        }
 
         // -----------------------
         //  DodajTermin tests
@@ -178,26 +145,31 @@ namespace RasporedTests
 
         // --- Data-Driven Test Preklapanja ---
         [DataTestMethod]
-        [DynamicData(nameof(LoadXmlOverlapData), DynamicDataSourceType.Method)]
-        public void DodajTermin_OverlapValidation_XML(
+        [DynamicData(nameof(LoadOverlapTerminiThrows), DynamicDataSourceType.Method)]
+        public void DodajTermin_Overlap_Throws_XML(
             TimeOnly start1, int duration1,
             TimeOnly start2, int duration2,
             string expectedResult, string description)
         {
             var t1 = new TerminUcenja("Termin 1", today.AddDays(1), start1, duration1, "tema", "metoda", new());
             raspored.DodajTermin(t1);
-
             var t2 = new TerminUcenja("Termin 2", today.AddDays(1), start2, duration2, "tema", "metoda", new());
+            Assert.ThrowsException<Exception>(() => raspored.DodajTermin(t2), description);
+        }
 
-            if (expectedResult == "Throws")
-            {
-                Assert.ThrowsException<Exception>(() => raspored.DodajTermin(t2), description);
-            }
-            else
-            {
-                raspored.DodajTermin(t2);
-                Assert.AreEqual(2, raspored.Termini.Count, description);
-            }
+        // --- Data-Driven Test Preklapanja ---
+        [DataTestMethod]
+        [DynamicData(nameof(LoadOverlapTerminiSuccess), DynamicDataSourceType.Method)]
+        public void DodajTermin_NoOverlap_Success_XML(
+            TimeOnly start1, int duration1,
+            TimeOnly start2, int duration2,
+            string expectedResult, string description)
+        {
+            var t1 = new TerminUcenja("Termin 1", today.AddDays(1), start1, duration1, "tema", "metoda", new());
+            raspored.DodajTermin(t1);
+            var t2 = new TerminUcenja("Termin 2", today.AddDays(1), start2, duration2, "tema", "metoda", new());
+            raspored.DodajTermin(t2);
+            Assert.AreEqual(2, raspored.Termini.Count, description);
         }
 
 
@@ -233,21 +205,6 @@ namespace RasporedTests
                 raspored.DodajIspit(i);
             });
         }
-
-        /*
-        [TestMethod]
-        public void DodajIspit_Overlapping_Throws()
-        {
-            var i1 = new Ispit("Matematika", new DateOnly(2025, 12, 12), new TimeOnly(12, 0), 60, 20, "pismeno");
-            var i2 = new Ispit("Programiranje", new DateOnly(2025, 12, 12), new TimeOnly(12, 30), 60, 20, "pismeno");
-
-            raspored.DodajIspit(i1);
-
-            Assert.ThrowsException<Exception>(() =>
-            {
-                raspored.DodajIspit(i2);
-            });
-        }*/
 
         [TestMethod]
         public void DodajIspit_Overlapping_Throws_WithMocks()
@@ -303,7 +260,6 @@ namespace RasporedTests
             raspored.DodajTermin(t);
             string output = raspored.PrikaziRaspored('d');
 
-            Console.WriteLine(output);
             Assert.IsTrue(output.Contains("Mat"));
             Assert.IsTrue(output.Contains("23:59"));
         }

@@ -11,8 +11,6 @@
   <ItemGroup>
     <None Remove="IspitTests\IspitData.xml" />
     <None Remove="PredmetTests\SortTestData.xml" />
-    <None Remove="RasporedTests\OverlapTermini.xml" />
-    <None Remove="RasporedTests\PredmetData.csv" />
     <None Remove="TerminUcenjaTest\TerminUcenjaTestData.xml" />
   </ItemGroup>
 
@@ -23,13 +21,19 @@
     <Content Include="PredmetTests\SortTestData.xml">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <Content Include="RasporedTests\OverlapTerminiSuccess.xml">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
   <ItemGroup>
-    <Content Include="RasporedTests\OverlapTermini.xml">
+    <Content Include="RasporedTests\OverlapTerminiThrows.xml">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
-    <Content Include="RasporedTests\PredmetData.csv">
+    <Content Include="RasporedTests\PredmetDataThrows.csv">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="RasporedTests\PredmetDataSuccess.csv">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
     <Content Include="TerminUcenjaTest\TerminUcenjaTestData.xml">

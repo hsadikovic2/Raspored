@@ -215,8 +215,6 @@ namespace Raspored
                 throw new ArgumentException("Nemate nijedan termin učenja niti ispit za ovaj predmet");
             }
 
-
-
             int completedTermini = 0;
             int completedIspiti = 0;
             var today = DateOnly.FromDateTime(DateTime.Now);

@@ -5,7 +5,7 @@ using Raspored.Interfaces;
 using System;
 using System.Runtime.Intrinsics.Arm;
 
-namespace TestProject.PredmetTests
+namespace PredmetTests
 {
     [TestClass]
     public class PostotakKompletiranostiTerminaUcenjaiIspita

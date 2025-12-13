@@ -26,7 +26,7 @@ namespace RasporedTests
 
         // ───────────────────────────────────────────────
         [TestMethod]
-        public void EmptyWeek_ReturnsZero()
+        public void UkupneMinuteUSedmici_EmptyWeek_ReturnsZero()
         {
             int result = raspored.IzracunajUkupneMinuteUSedmici(2025, 10);
             Assert.AreEqual(0, result);
@@ -34,7 +34,7 @@ namespace RasporedTests
 
         // ───────────────────────────────────────────────
         [TestMethod]
-        public void SingleTerminInWeek_SumsCorrectly()
+        public void UkupneMinuteUSedmici_SingleTerminInWeek_SumsCorrectly()
         {
             raspored.Termini.Add(CreateMockTermin(new DateOnly(2025, 3, 4), 90));
             int result = raspored.IzracunajUkupneMinuteUSedmici(2025, 10);
@@ -43,7 +43,7 @@ namespace RasporedTests
 
         // ───────────────────────────────────────────────
         [TestMethod]
-        public void MultipleTerminSameWeek_SumsAll()
+        public void UkupneMinuteUSedmici_MultipleTerminSameWeek_SumsAll()
         {
             raspored.Termini.Add(CreateMockTermin(new DateOnly(2025, 3, 3), 60));
             raspored.Termini.Add(CreateMockTermin(new DateOnly(2025, 3, 5), 120));
@@ -56,7 +56,7 @@ namespace RasporedTests
 
         // ───────────────────────────────────────────────
         [TestMethod]
-        public void TerminOutsideWeek_IsIgnored()
+        public void UkupneMinuteUSedmici_TerminOutsideWeek_IsIgnored()
         {
             raspored.Termini.Add(CreateMockTermin(new DateOnly(2025, 3, 4), 60));   // week 10
             raspored.Termini.Add(CreateMockTermin(new DateOnly(2025, 3, 25), 90));  // week 13, ignore
